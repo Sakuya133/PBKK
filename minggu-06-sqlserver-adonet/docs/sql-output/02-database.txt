@@ -1,0 +1,14 @@
+$ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
+> SELECT name AS NamaDatabase FROM sys.databases ORDER BY name;
+
+NamaDatabase
+------------
+master
+model
+msdb
+StudentDB
+StudentDB_Test
+StudentRegistrationDB
+tempdb
+
+(7 rows affected)

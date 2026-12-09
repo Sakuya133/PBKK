@@ -1,0 +1,40 @@
+$ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
+> SELECT NIM, FullName, AcademicTerm, SUM(Credits) AS TotalSks
+> FROM vw_EnrollmentDetail
+> GROUP BY NIM, FullName, AcademicTerm
+> ORDER BY NIM, AcademicTerm;
+> 
+> SELECT NIM, FullName, SksBernilai, Ipk
+> FROM vw_StudentGpa
+> ORDER BY NIM;
+
+NIM|FullName|AcademicTerm|TotalSks
+---|--------|------------|--------
+20231001|Ahmad Fauzi|2025/2026 Gasal|6
+20231001|Ahmad Fauzi|2025/2026 Genap|4
+20231001|Ahmad Fauzi|2026/2027 Gasal|3
+20231002|Siti Nurhaliza|2025/2026 Gasal|6
+20231002|Siti Nurhaliza|2025/2026 Genap|3
+20231002|Siti Nurhaliza|2026/2027 Gasal|2
+20231003|Budi Santoso|2025/2026 Gasal|7
+20231003|Budi Santoso|2025/2026 Genap|3
+20231004|Putu Ayu Lestari|2025/2026 Gasal|6
+20231004|Putu Ayu Lestari|2026/2027 Gasal|4
+20231005|Dewi Kartika Sari|2025/2026 Gasal|3
+20231005|Dewi Kartika Sari|2025/2026 Genap|3
+20231005|Dewi Kartika Sari|2026/2027 Gasal|2
+20231006|Rizky Pratama|2026/2027 Gasal|6
+20231007|Maria Gabriella|2026/2027 Gasal|3
+20231008|Made Wirawan|2026/2027 Gasal|7
+
+(16 rows affected)
+NIM|FullName|SksBernilai|Ipk
+---|--------|-----------|---
+20231001|Ahmad Fauzi|10|3.45
+20231002|Siti Nurhaliza|9|3.17
+20231003|Budi Santoso|10|2.85
+20231004|Putu Ayu Lestari|6|4.00
+20231005|Dewi Kartika Sari|6|1.75
+20231008|Made Wirawan|4|3.00
+
+(6 rows affected)

@@ -1,0 +1,14 @@
+$ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
+> SELECT s.NIM, s.FullName, p.ProgramCode, p.ProgramName
+> FROM Students s
+> INNER JOIN Programs p ON p.ProgramId = s.ProgramId
+> WHERE s.NIM IN ('20231006', '20231007', '20231008')
+> ORDER BY s.FullName;
+
+NIM|FullName|ProgramCode|ProgramName
+---|--------|-----------|-----------
+20231008|Made Wirawan|TE|Teknik Elektro
+20231007|Maria Gabriella|SI|Sistem Informasi
+20231006|Rizky Pratama|TI|Teknik Informatika
+
+(3 rows affected)

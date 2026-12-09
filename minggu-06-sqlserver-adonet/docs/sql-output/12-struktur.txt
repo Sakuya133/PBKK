@@ -1,0 +1,47 @@
+$ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
+> SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, IS_NULLABLE
+> FROM INFORMATION_SCHEMA.COLUMNS
+> WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME IN ('Programs', 'Students', 'Courses', 'Enrollments')
+> ORDER BY TABLE_NAME, ORDINAL_POSITION;
+> 
+> SELECT fk.name AS NamaFK,
+>        OBJECT_NAME(fk.parent_object_id) AS TabelAnak,
+>        OBJECT_NAME(fk.referenced_object_id) AS TabelInduk
+> FROM sys.foreign_keys fk
+> ORDER BY fk.name;
+
+TABLE_NAME|COLUMN_NAME|DATA_TYPE|IS_NULLABLE
+----------|-----------|---------|-----------
+Courses|CourseId|int|NO
+Courses|CourseCode|varchar|NO
+Courses|CourseName|varchar|NO
+Courses|Credits|tinyint|NO
+Courses|ProgramId|int|NO
+Courses|CreatedAt|datetime2|NO
+Enrollments|EnrollmentId|int|NO
+Enrollments|StudentId|int|NO
+Enrollments|CourseId|int|NO
+Enrollments|AcademicTerm|varchar|NO
+Enrollments|Grade|varchar|YES
+Enrollments|EnrolledAt|datetime2|NO
+Programs|ProgramId|int|NO
+Programs|ProgramCode|varchar|NO
+Programs|ProgramName|varchar|NO
+Students|StudentId|int|NO
+Students|NIM|varchar|NO
+Students|FullName|varchar|NO
+Students|ProgramId|int|NO
+Students|DateOfBirth|date|NO
+Students|PhoneNumber|varchar|YES
+Students|Address|varchar|YES
+Students|CreatedAt|datetime2|NO
+
+(23 rows affected)
+NamaFK|TabelAnak|TabelInduk
+------|---------|----------
+FK_Courses_Programs|Courses|Programs
+FK_Enrollments_Courses|Enrollments|Courses
+FK_Enrollments_Students|Enrollments|Students
+FK_Students_Programs|Students|Programs
+
+(4 rows affected)

@@ -1,0 +1,284 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:StudentManager.ViewModels"
+        xmlns:m="clr-namespace:StudentManager.Models"
+        xmlns:v="clr-namespace:StudentManager.Views"
+        x:Class="StudentManager.Views.MainWindow"
+        x:DataType="vm:StudentViewModel"
+        Title="SIAKAD Mini - Manajemen Mahasiswa"
+        Width="1280" Height="800" MinWidth="1100" MinHeight="720"
+        Background="#F1F5F9">
+
+    <Grid>
+        <Grid ColumnDefinitions="170,*">
+
+            <!-- Sidebar -->
+            <Border Grid.Column="0" Background="#0F172A" Padding="16">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="SIAKAD Mini" FontSize="20" FontWeight="Bold"
+                               Foreground="White" Margin="6,6,0,2" />
+                    <TextBlock DockPanel.Dock="Top" Text="Sistem Akademik" FontSize="11" Foreground="#94A3B8"
+                               Margin="6,0,0,24" />
+                    <StackPanel>
+                <Border Classes="menu active">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Width="18" Height="18" Foreground="White" Data="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+                        <TextBlock Text="Dashboard" Foreground="White" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="menu" IsEnabled="False" ToolTip.Tip="Segera hadir" ToolTip.ShowOnDisabled="True">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Width="18" Height="18" Foreground="#64748B" Data="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                        <TextBlock Text="Mahasiswa" Foreground="#94A3B8" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="menu" IsEnabled="False" ToolTip.Tip="Segera hadir" ToolTip.ShowOnDisabled="True">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Width="18" Height="18" Foreground="#64748B" Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+                        <TextBlock Text="Laporan" Foreground="#94A3B8" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="menu" IsEnabled="False" ToolTip.Tip="Segera hadir" ToolTip.ShowOnDisabled="True">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Width="18" Height="18" Foreground="#64748B" Data="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" />
+                        <TextBlock Text="Pengaturan" Foreground="#94A3B8" />
+                    </StackPanel>
+                </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Konten -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="20" RowSpacing="16">
+
+                <!-- Topbar -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Manajemen Mahasiswa" FontSize="24" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="Kelola data mahasiswa: tambah, ubah, hapus, dan cari." FontSize="13" Foreground="#64748B" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBox Name="txtCari" Width="300" PlaceholderText="Cari NIM, nama, jurusan, atau email"
+                                 Text="{Binding SearchText}">
+                            <TextBox.InnerLeftContent>
+                                <PathIcon Width="16" Height="16" Margin="10,0,0,0" Foreground="#64748B" Data="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <Button Name="btnCari" Classes="primary" Content="Cari" Command="{Binding SearchCommand}" />
+                        <Button Name="btnClearCari" Classes="iconClear" Command="{Binding ClearSearchCommand}" ToolTip.Tip="Hapus pencarian">
+                            <PathIcon Width="14" Height="14" Data="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Kartu statistik -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="14">
+                    <Border Grid.Column="0" Classes="card" Background="#EEF2FF" Padding="14,12">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Border Width="40" Height="40" CornerRadius="20" Background="White">
+                                <PathIcon Width="20" Height="20" Foreground="#4F46E5" Data="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Total}" FontSize="22" FontWeight="Bold" Foreground="#4F46E5" />
+                                <TextBlock Text="Total Mahasiswa" FontSize="12" Foreground="#64748B" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="card" Background="#DBEAFE" Padding="14,12">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Border Width="40" Height="40" CornerRadius="20" Background="White">
+                                <PathIcon Width="20" Height="20" Foreground="#1D4ED8" Data="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding JumlahInformatika}" FontSize="22" FontWeight="Bold" Foreground="#1D4ED8" />
+                                <TextBlock Text="Informatika" FontSize="12" Foreground="#64748B" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Classes="card" Background="#FEF3C7" Padding="14,12">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Border Width="40" Height="40" CornerRadius="20" Background="White">
+                                <PathIcon Width="20" Height="20" Foreground="#B45309" Data="M2 20h20v-4H2v4zm2-3h2v2H4v-2zM2 4v4h20V4H2zm4 3H4V5h2v2zm-4 7h20v-4H2v4zm2-3h2v2H4v-2z" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding JumlahSistemInformasi}" FontSize="22" FontWeight="Bold" Foreground="#B45309" />
+                                <TextBlock Text="Sistem Informasi" FontSize="12" Foreground="#64748B" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="3" Classes="card" Background="#E0F2FE" Padding="14,12">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Border Width="40" Height="40" CornerRadius="20" Background="White">
+                                <PathIcon Width="20" Height="20" Foreground="#0369A1" Data="M12 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM8 11h8a1 1 0 0 1 1 1v6h-2v4h-2v-4h-2v4H9v-4H7v-6a1 1 0 0 1 1-1z" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding JumlahLaki}" FontSize="22" FontWeight="Bold" Foreground="#0369A1" />
+                                <TextBlock Text="Laki-laki" FontSize="12" Foreground="#64748B" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="4" Classes="card" Background="#FCE7F3" Padding="14,12">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Border Width="40" Height="40" CornerRadius="20" Background="White">
+                                <PathIcon Width="20" Height="20" Foreground="#BE185D" Data="M12 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 10.5 6 22h12L12 10.5z" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding JumlahPerempuan}" FontSize="22" FontWeight="Bold" Foreground="#BE185D" />
+                                <TextBlock Text="Perempuan" FontSize="12" Foreground="#64748B" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Tabel dan form -->
+                <Grid Grid.Row="2" ColumnDefinitions="*,250" ColumnSpacing="16">
+
+                    <Border Grid.Column="0" Classes="card" Padding="8">
+                        <Grid>
+                            <DataGrid Name="dgMahasiswa" x:DataType="vm:StudentViewModel" ItemsSource="{Binding Students}"
+                                      v:Zebra.Aktif="True" FontSize="13" IsReadOnly="True" AutoGenerateColumns="False"
+                                      SelectionMode="Single" GridLinesVisibility="Horizontal"
+                                      BorderThickness="0" CanUserSortColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="No" Width="72">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="m:Student">
+                                                <TextBlock Text="{Binding No}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="NIM" Width="118">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="m:Student">
+                                                <TextBlock Text="{Binding NIM}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Nama" Width="145">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="m:Student">
+                                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="4,0">
+                                                    <Border Width="28" Height="28" CornerRadius="14" Background="#E0E7FF" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Inisial}" FontSize="11" FontWeight="Bold" Foreground="#3730A3"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Nama}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Jurusan" Width="142">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="m:Student">
+                                                <Panel Margin="4,0">
+                                                    <Border Classes="badge inf" IsVisible="{Binding IsInformatika}"><TextBlock Text="{Binding Jurusan}" /></Border>
+                                                    <Border Classes="badge si" IsVisible="{Binding IsSistemInformasi}"><TextBlock Text="{Binding Jurusan}" /></Border>
+                                                    <Border Classes="badge ti" IsVisible="{Binding IsTeknologiInformasi}"><TextBlock Text="{Binding Jurusan}" /></Border>
+                                                    <Border Classes="badge ds" IsVisible="{Binding IsDataScience}"><TextBlock Text="{Binding Jurusan}" /></Border>
+                                                </Panel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Gender" Width="108">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="m:Student">
+                                                <TextBlock Text="{Binding Gender}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Email" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="m:Student">
+                                                <TextBlock Text="{Binding Email}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Aksi" Width="76">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="m:Student">
+                                                <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0">
+                                                    <Button Classes="iconEdit" ToolTip.Tip="Edit"
+                                                            Command="{Binding $parent[DataGrid].((vm:StudentViewModel)DataContext).EditCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <PathIcon Width="14" Height="14" Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                                                    </Button>
+                                                    <Button Classes="iconDelete" ToolTip.Tip="Hapus"
+                                                            Command="{Binding $parent[DataGrid].((vm:StudentViewModel)DataContext).DeleteCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <PathIcon Width="14" Height="14" Data="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="Tidak ada data" FontSize="15" Foreground="#94A3B8" Margin="0,40,0,0"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       IsHitTestVisible="False" IsVisible="{Binding IsEmpty}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Kartu form -->
+                    <Border Grid.Column="1" Classes="card" ClipToBounds="True" VerticalAlignment="Top">
+                        <StackPanel>
+                            <Border Name="stripForm" Classes="strip" Classes.edit="{Binding IsEditMode}" Height="5" />
+                            <StackPanel Margin="20" Spacing="10">
+                                <TextBlock Name="txtJudulForm" Text="{Binding FormTitle}" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" />
+
+                                <StackPanel>
+                                    <TextBlock Text="NIM" Classes="label" />
+                                    <TextBox Name="txtNim" Text="{Binding FormNim}" PlaceholderText="Contoh: 5025241218" />
+                                    <TextBlock Classes="error" Text="{Binding NimError}" IsVisible="{Binding NimError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Nama Lengkap" Classes="label" />
+                                    <TextBox Name="txtNama" Text="{Binding FormNama}" />
+                                    <TextBlock Classes="error" Text="{Binding NamaError}" IsVisible="{Binding NamaError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Jurusan" Classes="label" />
+                                    <ComboBox Name="cmbJurusan" HorizontalAlignment="Stretch" PlaceholderText="Pilih jurusan"
+                                              ItemsSource="{Binding JurusanList}" SelectedItem="{Binding FormJurusan}" />
+                                    <TextBlock Classes="error" Text="{Binding JurusanError}" IsVisible="{Binding JurusanError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Gender" Classes="label" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <RadioButton Name="rbLaki" Classes="seg" GroupName="Gender" Content="Laki-laki" IsChecked="{Binding IsLaki}" />
+                                        <RadioButton Name="rbPerempuan" Grid.Column="1" Classes="seg" GroupName="Gender" Content="Perempuan" IsChecked="{Binding IsPerempuan}" />
+                                    </Grid>
+                                    <TextBlock Classes="error" Text="{Binding GenderError}" IsVisible="{Binding GenderError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Email (opsional)" Classes="label" />
+                                    <TextBox Name="txtEmail" Text="{Binding FormEmail}" />
+                                    <TextBlock Classes="error" Text="{Binding EmailError}" IsVisible="{Binding EmailError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,6,0,0">
+                                    <Button Name="btnSimpan" Classes="primary" Content="{Binding SaveText}" Command="{Binding SaveCommand}"
+                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                    <Button Name="btnReset" Grid.Column="1" Classes="secondary" Content="Reset" Command="{Binding ResetCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Toast -->
+        <Border Name="toast" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="28" Padding="18,12"
+                Background="#0F172A" CornerRadius="10" BoxShadow="0 6 18 0 #40000000"
+                IsVisible="{Binding IsToastVisible}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <PathIcon Width="16" Height="16" Foreground="#34D399" Data="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                <TextBlock Name="txtToast" Text="{Binding ToastMessage}" Foreground="White" FontWeight="SemiBold" />
+            </StackPanel>
+        </Border>
+
+        <!-- Overlay dialog modal (diisi OverlayDialogService) -->
+        <Grid Name="overlayDialog" IsVisible="False" />
+    </Grid>
+</Window>

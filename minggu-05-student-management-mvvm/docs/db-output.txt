@@ -1,0 +1,12 @@
+Id NIM Nama Jurusan Gender Email
+-- --- ---- ------- ------ -----
+1 5025241218 Ida Bagus Gde Dimas Sutha Maha Informatika Laki-laki dimas@example.com
+2 5025241001 Budi Santoso Informatika Laki-laki budi.santoso@example.com
+3 5025241002 Siti Nurhaliza Sistem Informasi Perempuan siti.nurhaliza@example.com
+4 5025241003 Putu Ayu Lestari Teknologi Informasi Perempuan putu.lestari@example.com
+5 5025241004 Ahmad Fauzi Data Science Laki-laki ahmad.fauzi@example.com
+6 5025241005 Dewi Kartika Sari Sistem Informasi Perempuan NULL
+7 5025241006 Rizky Pratama Informatika Laki-laki rizky.pratama@example.com
+8 5025241007 Maria Gabriella Data Science Perempuan maria.g@example.com
+
+(8 rows affected)

@@ -1,0 +1,178 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="StudentManager.App"
+             RequestedThemeVariant="Light">
+    <Application.Styles>
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#4F46E5" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+        <!-- ===== Styling terpusat ===== -->
+
+        <!-- Kartu -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BoxShadow" Value="0 1 4 0 #1F0F172A" />
+        </Style>
+
+        <!-- Strip aksen kartu form: indigo, kuning saat mode edit -->
+        <Style Selector="Border.strip">
+            <Setter Property="Background" Value="#4F46E5" />
+        </Style>
+        <Style Selector="Border.strip.edit">
+            <Setter Property="Background" Value="#F59E0B" />
+        </Style>
+
+        <!-- Teks -->
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="TextBlock.error">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#DC2626" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+        </Style>
+
+        <!-- Tombol utama (aksen) -->
+        <Style Selector="Button.primary">
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#4F46E5" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#4338CA" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- Tombol sekunder (abu) -->
+        <Style Selector="Button.secondary">
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.secondary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="Foreground" Value="#334155" />
+        </Style>
+        <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#CBD5E1" />
+        </Style>
+
+        <!-- Tombol bahaya (merah) -->
+        <Style Selector="Button.danger">
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#DC2626" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#B91C1C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- Tombol ikon di kolom aksi -->
+        <Style Selector="Button.iconEdit, Button.iconDelete, Button.iconClear">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.iconEdit /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#DBEAFE" />
+            <Setter Property="Foreground" Value="#1D4ED8" />
+        </Style>
+        <Style Selector="Button.iconEdit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#BFDBFE" />
+        </Style>
+        <Style Selector="Button.iconDelete /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FEE2E2" />
+            <Setter Property="Foreground" Value="#B91C1C" />
+        </Style>
+        <Style Selector="Button.iconDelete:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FECACA" />
+        </Style>
+        <Style Selector="Button.iconClear /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="Foreground" Value="#475569" />
+        </Style>
+
+        <!-- RadioButton segmented -->
+        <Style Selector="RadioButton.seg">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="seg" Background="White" BorderBrush="#CBD5E1" BorderThickness="1"
+                            CornerRadius="8" Padding="10,8">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.seg:pointerover /template/ Border#seg">
+            <Setter Property="Background" Value="#EEF2FF" />
+        </Style>
+        <Style Selector="RadioButton.seg:checked /template/ Border#seg">
+            <Setter Property="Background" Value="#4F46E5" />
+            <Setter Property="BorderBrush" Value="#4F46E5" />
+        </Style>
+        <Style Selector="RadioButton.seg:checked /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- Badge jurusan -->
+        <Style Selector="Border.badge">
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.badge > TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#334155" />
+        </Style>
+        <Style Selector="Border.badge.inf"><Setter Property="Background" Value="#DBEAFE" /></Style>
+        <Style Selector="Border.badge.inf > TextBlock"><Setter Property="Foreground" Value="#1D4ED8" /></Style>
+        <Style Selector="Border.badge.si"><Setter Property="Background" Value="#FEF3C7" /></Style>
+        <Style Selector="Border.badge.si > TextBlock"><Setter Property="Foreground" Value="#B45309" /></Style>
+        <Style Selector="Border.badge.ti"><Setter Property="Background" Value="#D1FAE5" /></Style>
+        <Style Selector="Border.badge.ti > TextBlock"><Setter Property="Foreground" Value="#047857" /></Style>
+        <Style Selector="Border.badge.ds"><Setter Property="Background" Value="#EDE9FE" /></Style>
+        <Style Selector="Border.badge.ds > TextBlock"><Setter Property="Foreground" Value="#6D28D9" /></Style>
+
+        <!-- Header tabel -->
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Background" Value="#F1F5F9" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+
+        <!-- Menu sidebar -->
+        <Style Selector="Border.menu">
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="Border.menu.active">
+            <Setter Property="Background" Value="#4F46E5" />
+        </Style>
+    </Application.Styles>
+</Application>

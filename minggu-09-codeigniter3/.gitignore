@@ -1,0 +1,19 @@
+.env
+node_modules/
+test-results/
+playwright-report/
+tests/e2e/.auth/
+# Hasil upload saat runtime (kecuali penjaga folder)
+apps/*/uploads/*
+!apps/*/uploads/.htaccess
+!apps/*/uploads/index.html
+apps/*/uploads/*/*
+!apps/*/uploads/*/.htaccess
+!apps/*/uploads/*/index.html
+# Log dan cache CodeIgniter
+apps/*/application/logs/*
+!apps/*/application/logs/index.html
+apps/*/application/cache/*
+!apps/*/application/cache/index.html
+!apps/*/application/cache/.htaccess
+tests/e2e/fixtures/generated/

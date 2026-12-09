@@ -1,0 +1,54 @@
+# Pengganti XAMPP: PHP 8.1 + Apache, MariaDB 11, dan phpMyAdmin.
+# Port host: web 8090, database 3307, phpMyAdmin 8091.
+services:
+  web:
+    build:
+      context: ./docker/php
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    container_name: ci3-web
+    ports:
+      - "8090:80"
+    environment:
+      CI_ENV: ${CI_ENV:-development}
+      APP_ORIGIN: http://localhost:8090
+      DB_HOST: db
+      DB_USER: ${DB_USER:-ci3}
+      DB_PASS: ${DB_PASS}
+    volumes:
+      - ./apps:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11
+    container_name: ci3-db
+    ports:
+      - "3307:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS}
+      MARIADB_USER: ${DB_USER:-ci3}
+      MARIADB_PASSWORD: ${DB_PASS}
+    volumes:
+      - ci3-data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: ci3-pma
+    ports:
+      - "8091:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+
+volumes:
+  ci3-data:

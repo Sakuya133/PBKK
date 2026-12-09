@@ -2,7 +2,7 @@
 
 - Nama: Ida Bagus Gde Dimas Sutha Maha
 - NRP: 5025241218
-- Kelas: PBKK <ISI_KELAS_SAYA>
+- Kelas: PBKK C
 
 ## Latar Belakang dan Tujuan
 

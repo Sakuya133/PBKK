@@ -21,7 +21,7 @@ class UsersController extends BaseController
             'pager' => $model->pager,
             'q'     => $q,
             'total' => $model->pager->getTotal(),
-            'me'    => (int) session('id_user'),
+            'me'    => (int) session('user_id'),
         ]);
     }
 
@@ -29,12 +29,12 @@ class UsersController extends BaseController
     {
         $baru  = (string) $this->request->getPost('role');
         $model = new UserModel();
-        $hasil = $model->changeRole((int) session('id_user'), $id, $baru);
+        $hasil = $model->changeRole((int) session('user_id'), $id, $baru);
 
         if ($hasil['ok']) {
             $target = $model->find($id);
             (new AuthLogModel())->record('role_changed', $id, $target['email'], [
-                'by'   => (int) session('id_user'),
+                'by'   => (int) session('user_id'),
                 'from' => $hasil['from'],
                 'to'   => $baru,
             ]);

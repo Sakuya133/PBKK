@@ -73,7 +73,7 @@ abstract class ShopTestCase extends CIUnitTestCase
 
         return array_merge([
             'isLoggedIn'    => true,
-            'id_user'       => (int) $u['id_user'],
+            'user_id'       => (int) $u['id_user'],
             'name'          => $u['name'],
             'email'         => $u['email'],
             'role'          => $u['role'],

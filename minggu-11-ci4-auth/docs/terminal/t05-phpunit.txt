@@ -1,10 +1,10 @@
 Runtime:       PHP 8.3.37
 Configuration: /app/shopease/phpunit.dist.xml
 
-................................................................. 65 / 92 ( 70%)
-...........................                                       92 / 92 (100%)
+................................................................. 65 / 97 ( 67%)
+................................                                  97 / 97 (100%)
 
-Time: 00:40.169, Memory: 18.00 MB
+Time: 00:41.532, Memory: 18.00 MB
 
 Access (Tests\Feature\Access)
  ✔ Customer ke admin ditolak kembali ke beranda
@@ -55,11 +55,16 @@ Auth (Tests\Feature\Auth)
  ✔ Hol 7 logout mengakhiri session
  ✔ Hol 8 halaman terlindungi tanpa login ke login
  ✔ Password tersimpan sebagai hash
+ ✔ Phone dan address dari form tersimpan
+ ✔ Pesan validasi registrasi sesuai hol
+ ✔ Pesan logout sesuai hol
  ✔ Role dari form diabaikan
  ✔ Email dinormalisasi huruf kecil dan trim
  ✔ Redirect setelah login sesuai role
  ✔ Pesan gagal generik untuk email tidak terdaftar
  ✔ Lockout setelah lima gagal dan login benar tetap ditolak
+ ✔ Email tidak terdaftar gagal lima kali mendapat pesan terkunci yang sama
+ ✔ Kunci cache berlaku per email dan ip
  ✔ Login berhasil setelah kunci kedaluwarsa dan reset penghitung
  ✔ Logout via get ditolak
  ✔ Post tanpa csrf ditolak
@@ -114,4 +119,4 @@ Routing (Tests\Feature\Routing)
  ✔ Route dengan method salah tidak dikenali
  ✔ Halaman 404 memakai tampilan shop ease
 
-OK (92 tests, 283 assertions)
+OK (97 tests, 296 assertions)

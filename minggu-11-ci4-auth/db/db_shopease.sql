@@ -192,11 +192,11 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
 INSERT INTO `categories` VALUES
-(1,'Elektronik','elektronik','Gawai dan aksesoris elektronik untuk kerja dan hiburan.','bi-phone','2026-12-09 22:13:41','2026-12-09 22:13:41'),
-(2,'Fashion','fashion','Pakaian dan tas harian dengan potongan sederhana.','bi-handbag','2026-12-09 22:13:41','2026-12-09 22:13:41'),
-(3,'Rumah & Dapur','rumah-dapur','Perlengkapan memasak dan penataan rumah.','bi-house-heart','2026-12-09 22:13:41','2026-12-09 22:13:41'),
-(4,'Olahraga','olahraga','Peralatan latihan untuk di rumah maupun di luar.','bi-trophy','2026-12-09 22:13:41','2026-12-09 22:13:41'),
-(5,'Aksesoris','aksesoris','Pelengkap gaya yang praktis dipakai setiap hari.','bi-watch','2026-12-09 22:13:41','2026-12-09 22:13:41');
+(1,'Elektronik','elektronik','Gawai dan aksesoris elektronik untuk kerja dan hiburan.','bi-phone','2026-12-09 22:36:46','2026-12-09 22:36:46'),
+(2,'Fashion','fashion','Pakaian dan tas harian dengan potongan sederhana.','bi-handbag','2026-12-09 22:36:46','2026-12-09 22:36:46'),
+(3,'Rumah & Dapur','rumah-dapur','Perlengkapan memasak dan penataan rumah.','bi-house-heart','2026-12-09 22:36:46','2026-12-09 22:36:46'),
+(4,'Olahraga','olahraga','Peralatan latihan untuk di rumah maupun di luar.','bi-trophy','2026-12-09 22:36:46','2026-12-09 22:36:46'),
+(5,'Aksesoris','aksesoris','Pelengkap gaya yang praktis dipakai setiap hari.','bi-watch','2026-12-09 22:36:46','2026-12-09 22:36:46');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -250,7 +250,7 @@ CREATE TABLE `migrations` (
   `time` int(11) NOT NULL,
   `batch` int(11) unsigned NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=71 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=43 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -261,20 +261,20 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
 INSERT INTO `migrations` VALUES
-(57,'2026-12-09-000001','App\\Database\\Migrations\\CreateUsers','default','App',1796829221,1),
-(58,'2026-12-09-000002','App\\Database\\Migrations\\CreateCategories','default','App',1796829221,1),
-(59,'2026-12-09-000003','App\\Database\\Migrations\\CreateProducts','default','App',1796829221,1),
-(60,'2026-12-09-000004','App\\Database\\Migrations\\CreateCarts','default','App',1796829221,1),
-(61,'2026-12-09-000005','App\\Database\\Migrations\\CreateCartItems','default','App',1796829221,1),
-(62,'2026-12-09-000006','App\\Database\\Migrations\\CreateAddresses','default','App',1796829221,1),
-(63,'2026-12-09-000007','App\\Database\\Migrations\\CreateOrders','default','App',1796829221,1),
-(64,'2026-12-09-000008','App\\Database\\Migrations\\CreateOrderItems','default','App',1796829221,1),
-(65,'2026-12-09-000009','App\\Database\\Migrations\\CreatePayments','default','App',1796829221,1),
-(66,'2026-12-09-000010','App\\Database\\Migrations\\CreateShipments','default','App',1796829221,1),
-(67,'2026-12-09-000011','App\\Database\\Migrations\\CreateContactMessages','default','App',1796829221,1),
-(68,'2026-12-09-000012','App\\Database\\Migrations\\AddSoldCountToProducts','default','App',1796829221,1),
-(69,'2026-12-16-000001','App\\Database\\Migrations\\AddLoginLockToUsers','default','App',1796829221,1),
-(70,'2026-12-16-000002','App\\Database\\Migrations\\CreateAuthLogs','default','App',1796829221,1);
+(29,'2026-12-09-000001','App\\Database\\Migrations\\CreateUsers','default','App',1796830606,1),
+(30,'2026-12-09-000002','App\\Database\\Migrations\\CreateCategories','default','App',1796830606,1),
+(31,'2026-12-09-000003','App\\Database\\Migrations\\CreateProducts','default','App',1796830606,1),
+(32,'2026-12-09-000004','App\\Database\\Migrations\\CreateCarts','default','App',1796830606,1),
+(33,'2026-12-09-000005','App\\Database\\Migrations\\CreateCartItems','default','App',1796830606,1),
+(34,'2026-12-09-000006','App\\Database\\Migrations\\CreateAddresses','default','App',1796830606,1),
+(35,'2026-12-09-000007','App\\Database\\Migrations\\CreateOrders','default','App',1796830606,1),
+(36,'2026-12-09-000008','App\\Database\\Migrations\\CreateOrderItems','default','App',1796830606,1),
+(37,'2026-12-09-000009','App\\Database\\Migrations\\CreatePayments','default','App',1796830606,1),
+(38,'2026-12-09-000010','App\\Database\\Migrations\\CreateShipments','default','App',1796830606,1),
+(39,'2026-12-09-000011','App\\Database\\Migrations\\CreateContactMessages','default','App',1796830606,1),
+(40,'2026-12-09-000012','App\\Database\\Migrations\\AddSoldCountToProducts','default','App',1796830606,1),
+(41,'2026-12-16-000001','App\\Database\\Migrations\\AddLoginLockToUsers','default','App',1796830606,1),
+(42,'2026-12-16-000002','App\\Database\\Migrations\\CreateAuthLogs','default','App',1796830606,1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -431,26 +431,26 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
 INSERT INTO `products` VALUES
-(1,1,'Earbuds Nirkabel Aero','earbuds-nirkabel-aero','Earbuds Bluetooth 5.3 dengan casing pengisi daya. Baterai hingga 24 jam bersama casing.',349000.00,40,128,'earbuds-nirkabel-aero.svg','active',1,'2026-12-09 02:13:41','2026-12-09 22:13:41'),
-(2,1,'Smartwatch Fit Pro','smartwatch-fit-pro','Jam pintar dengan pemantau detak jantung, tidur, dan 20 mode olahraga.',799000.00,25,74,'smartwatch-fit-pro.svg','active',1,'2026-12-09 03:13:41','2026-12-09 22:13:41'),
-(3,1,'Speaker Bluetooth Mini','speaker-bluetooth-mini','Speaker portabel tahan cipratan air dengan suara jernih dan baterai 12 jam.',259000.00,60,96,'speaker-bluetooth-mini.svg','active',0,'2026-12-09 04:13:41','2026-12-09 22:13:41'),
-(4,1,'Power Bank 20.000 mAh','power-bank-20000-mah','Power bank kapasitas besar dengan dua port USB-C dan satu USB-A, pengisian cepat 22,5 W.',289000.00,55,143,'power-bank-20000-mah.svg','active',0,'2026-12-09 05:13:41','2026-12-09 22:13:41'),
-(5,2,'Kemeja Linen Putih','kemeja-linen-putih','Kemeja linen ringan yang sejuk dipakai harian, tersedia ukuran S sampai XL.',189000.00,70,88,'kemeja-linen-putih.svg','active',1,'2026-12-09 06:13:41','2026-12-09 22:13:41'),
-(6,2,'Sneakers Kanvas Urban','sneakers-kanvas-urban','Sepatu kanvas dengan sol karet empuk, cocok untuk aktivitas santai.',329000.00,45,112,'sneakers-kanvas-urban.svg','active',1,'2026-12-09 07:13:41','2026-12-09 22:13:41'),
-(7,2,'Jaket Bomber Hijau','jaket-bomber-hijau','Jaket bomber warna hijau tua. Produk dinonaktifkan sementara.',459000.00,0,31,'jaket-bomber-hijau.svg','inactive',0,'2026-12-09 08:13:41','2026-12-09 22:13:41'),
-(8,2,'Tas Selempang Kanvas','tas-selempang-kanvas','Tas selempang kanvas tebal dengan dua kompartemen dan saku tersembunyi.',215000.00,38,67,'tas-selempang-kanvas.svg','active',0,'2026-12-09 09:13:41','2026-12-09 22:13:41'),
-(9,3,'Panci Anti Lengket 24 cm','panci-anti-lengket-24-cm','Panci berlapis anti lengket, aman untuk kompor gas dan listrik.',235000.00,50,59,'panci-anti-lengket-24-cm.svg','active',1,'2026-12-09 10:13:41','2026-12-09 22:13:41'),
-(10,3,'Blender Portabel','blender-portabel','Blender botol isi ulang USB untuk jus dan smoothie, mudah dibawa.',275000.00,33,82,'blender-portabel.svg','active',0,'2026-12-09 11:13:41','2026-12-09 22:13:41'),
-(11,3,'Lampu Meja LED','lampu-meja-led','Lampu meja dengan tiga tingkat kecerahan dan lengan yang bisa diatur.',169000.00,47,54,'lampu-meja-led.svg','active',1,'2026-12-09 12:13:41','2026-12-09 22:13:41'),
-(12,3,'Mug Keramik Matte','mug-keramik-matte','Mug keramik doff 350 ml, nyaman digenggam dan aman untuk pencuci piring.',59000.00,120,210,'mug-keramik-matte.svg','active',0,'2026-12-09 13:13:41','2026-12-09 22:13:41'),
-(13,4,'Matras Yoga Premium','matras-yoga-premium','Matras yoga 6 mm anti selip dengan permukaan halus dan tali pengikat.',199000.00,42,77,'matras-yoga-premium.svg','active',1,'2026-12-09 14:13:41','2026-12-09 22:13:41'),
-(14,4,'Dumbbell Neoprene 5 kg','dumbbell-neoprene-5-kg','Sepasang dumbbell berlapis neoprene yang tidak licin, bobot 5 kg per sisi.',149000.00,64,91,'dumbbell-neoprene-5-kg.svg','active',0,'2026-12-09 15:13:41','2026-12-09 22:13:41'),
-(15,4,'Botol Minum Sport 1 L','botol-minum-sport-1-l','Botol minum 1 liter bebas BPA dengan penanda waktu minum.',79000.00,90,156,'botol-minum-sport-1-l.svg','active',0,'2026-12-09 16:13:41','2026-12-09 22:13:41'),
-(16,4,'Bola Futsal Pro','bola-futsal-pro','Bola futsal ukuran 4 dengan jahitan tahan lama dan pantulan rendah.',175000.00,36,48,'bola-futsal-pro.svg','active',0,'2026-12-09 17:13:41','2026-12-09 22:13:41'),
-(17,5,'Dompet Kulit Slim','dompet-kulit-slim','Dompet tipis dengan enam slot kartu dan satu kantong uang.',145000.00,52,119,'dompet-kulit-slim.svg','active',1,'2026-12-09 18:13:41','2026-12-09 22:13:41'),
-(18,5,'Kacamata Hitam Retro','kacamata-hitam-retro','Kacamata hitam berlensa polarisasi dengan perlindungan UV400.',125000.00,44,63,'kacamata-hitam-retro.svg','active',0,'2026-12-09 19:13:41','2026-12-09 22:13:41'),
-(19,5,'Topi Baseball Polos','topi-baseball-polos','Topi baseball katun polos. Produk dinonaktifkan sementara.',85000.00,0,22,'topi-baseball-polos.svg','inactive',0,'2026-12-09 20:13:41','2026-12-09 22:13:41'),
-(20,5,'Gelang Tali Anyaman','gelang-tali-anyaman','Gelang tali anyaman dengan kait magnet, tersedia dalam beberapa warna.',49000.00,150,187,'gelang-tali-anyaman.svg','active',0,'2026-12-09 21:13:41','2026-12-09 22:13:41');
+(1,1,'Earbuds Nirkabel Aero','earbuds-nirkabel-aero','Earbuds Bluetooth 5.3 dengan casing pengisi daya. Baterai hingga 24 jam bersama casing.',349000.00,40,128,'earbuds-nirkabel-aero.svg','active',1,'2026-12-09 02:36:46','2026-12-09 22:36:46'),
+(2,1,'Smartwatch Fit Pro','smartwatch-fit-pro','Jam pintar dengan pemantau detak jantung, tidur, dan 20 mode olahraga.',799000.00,25,74,'smartwatch-fit-pro.svg','active',1,'2026-12-09 03:36:46','2026-12-09 22:36:46'),
+(3,1,'Speaker Bluetooth Mini','speaker-bluetooth-mini','Speaker portabel tahan cipratan air dengan suara jernih dan baterai 12 jam.',259000.00,60,96,'speaker-bluetooth-mini.svg','active',0,'2026-12-09 04:36:46','2026-12-09 22:36:46'),
+(4,1,'Power Bank 20.000 mAh','power-bank-20000-mah','Power bank kapasitas besar dengan dua port USB-C dan satu USB-A, pengisian cepat 22,5 W.',289000.00,55,143,'power-bank-20000-mah.svg','active',0,'2026-12-09 05:36:46','2026-12-09 22:36:46'),
+(5,2,'Kemeja Linen Putih','kemeja-linen-putih','Kemeja linen ringan yang sejuk dipakai harian, tersedia ukuran S sampai XL.',189000.00,70,88,'kemeja-linen-putih.svg','active',1,'2026-12-09 06:36:46','2026-12-09 22:36:46'),
+(6,2,'Sneakers Kanvas Urban','sneakers-kanvas-urban','Sepatu kanvas dengan sol karet empuk, cocok untuk aktivitas santai.',329000.00,45,112,'sneakers-kanvas-urban.svg','active',1,'2026-12-09 07:36:46','2026-12-09 22:36:46'),
+(7,2,'Jaket Bomber Hijau','jaket-bomber-hijau','Jaket bomber warna hijau tua. Produk dinonaktifkan sementara.',459000.00,0,31,'jaket-bomber-hijau.svg','inactive',0,'2026-12-09 08:36:46','2026-12-09 22:36:46'),
+(8,2,'Tas Selempang Kanvas','tas-selempang-kanvas','Tas selempang kanvas tebal dengan dua kompartemen dan saku tersembunyi.',215000.00,38,67,'tas-selempang-kanvas.svg','active',0,'2026-12-09 09:36:46','2026-12-09 22:36:46'),
+(9,3,'Panci Anti Lengket 24 cm','panci-anti-lengket-24-cm','Panci berlapis anti lengket, aman untuk kompor gas dan listrik.',235000.00,50,59,'panci-anti-lengket-24-cm.svg','active',1,'2026-12-09 10:36:46','2026-12-09 22:36:46'),
+(10,3,'Blender Portabel','blender-portabel','Blender botol isi ulang USB untuk jus dan smoothie, mudah dibawa.',275000.00,33,82,'blender-portabel.svg','active',0,'2026-12-09 11:36:46','2026-12-09 22:36:46'),
+(11,3,'Lampu Meja LED','lampu-meja-led','Lampu meja dengan tiga tingkat kecerahan dan lengan yang bisa diatur.',169000.00,47,54,'lampu-meja-led.svg','active',1,'2026-12-09 12:36:46','2026-12-09 22:36:46'),
+(12,3,'Mug Keramik Matte','mug-keramik-matte','Mug keramik doff 350 ml, nyaman digenggam dan aman untuk pencuci piring.',59000.00,120,210,'mug-keramik-matte.svg','active',0,'2026-12-09 13:36:46','2026-12-09 22:36:46'),
+(13,4,'Matras Yoga Premium','matras-yoga-premium','Matras yoga 6 mm anti selip dengan permukaan halus dan tali pengikat.',199000.00,42,77,'matras-yoga-premium.svg','active',1,'2026-12-09 14:36:46','2026-12-09 22:36:46'),
+(14,4,'Dumbbell Neoprene 5 kg','dumbbell-neoprene-5-kg','Sepasang dumbbell berlapis neoprene yang tidak licin, bobot 5 kg per sisi.',149000.00,64,91,'dumbbell-neoprene-5-kg.svg','active',0,'2026-12-09 15:36:46','2026-12-09 22:36:46'),
+(15,4,'Botol Minum Sport 1 L','botol-minum-sport-1-l','Botol minum 1 liter bebas BPA dengan penanda waktu minum.',79000.00,90,156,'botol-minum-sport-1-l.svg','active',0,'2026-12-09 16:36:46','2026-12-09 22:36:46'),
+(16,4,'Bola Futsal Pro','bola-futsal-pro','Bola futsal ukuran 4 dengan jahitan tahan lama dan pantulan rendah.',175000.00,36,48,'bola-futsal-pro.svg','active',0,'2026-12-09 17:36:46','2026-12-09 22:36:46'),
+(17,5,'Dompet Kulit Slim','dompet-kulit-slim','Dompet tipis dengan enam slot kartu dan satu kantong uang.',145000.00,52,119,'dompet-kulit-slim.svg','active',1,'2026-12-09 18:36:46','2026-12-09 22:36:46'),
+(18,5,'Kacamata Hitam Retro','kacamata-hitam-retro','Kacamata hitam berlensa polarisasi dengan perlindungan UV400.',125000.00,44,63,'kacamata-hitam-retro.svg','active',0,'2026-12-09 19:36:46','2026-12-09 22:36:46'),
+(19,5,'Topi Baseball Polos','topi-baseball-polos','Topi baseball katun polos. Produk dinonaktifkan sementara.',85000.00,0,22,'topi-baseball-polos.svg','inactive',0,'2026-12-09 20:36:46','2026-12-09 22:36:46'),
+(20,5,'Gelang Tali Anyaman','gelang-tali-anyaman','Gelang tali anyaman dengan kait magnet, tersedia dalam beberapa warna.',49000.00,150,187,'gelang-tali-anyaman.svg','active',0,'2026-12-09 21:36:46','2026-12-09 22:36:46');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -524,9 +524,9 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'Admin ShopEase','admin@shopease.test','$2y$10$3ttLeOEeIRjzMciJSC13puNPOtYD1R1.kHrUYDyyhx8aP5JW/bVYe','admin','081234567801','Jl. Contoh Raya No. 10, Surabaya',0,NULL,'2026-12-09 22:13:41','2026-12-09 22:13:41'),
-(2,'Operator ShopEase','operator@shopease.test','$2y$10$ZTmBM61kiUaRW3m4JlCfFuZE.cReA88GGkre8v5mIS6RMlzY4qgGm','operator','081234567802','Jl. Contoh Raya No. 10, Surabaya',0,NULL,'2026-12-09 22:13:41','2026-12-09 22:13:41'),
-(3,'Pelanggan Contoh','customer@shopease.test','$2y$10$ZATfoDKmO7YUeL9MuqS5me.09aX69kCUCP7xpRXuxT5ziVaLQZ/2u','customer','081234567803','Jl. Contoh Raya No. 10, Surabaya',0,NULL,'2026-12-09 22:13:41','2026-12-09 22:13:41');
+(1,'Admin ShopEase','admin@shopease.test','$2y$10$JyCm0UtOtAEQT17dsNm8zO0rImVldKt4b5ylkdbB5hR6FUVtCyVa2','admin','081234567801','Jl. Contoh Raya No. 10, Surabaya',0,NULL,'2026-12-09 22:36:46','2026-12-09 22:36:46'),
+(2,'Operator ShopEase','operator@shopease.test','$2y$10$KpqQY8p0r0JUynVAC1dQg.7S5tJ1ntmEcuNcMaHnIyjiSp0Fl13jq','operator','081234567802','Jl. Contoh Raya No. 10, Surabaya',0,NULL,'2026-12-09 22:36:46','2026-12-09 22:36:46'),
+(3,'Pelanggan Contoh','customer@shopease.test','$2y$10$FwK35Beg2ifxxLKFImyk5.2l/S07tqz7WaujtZMzc5VxlTFFh6RiS','customer','081234567803','Jl. Contoh Raya No. 10, Surabaya',0,NULL,'2026-12-09 22:36:46','2026-12-09 22:36:46');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -541,4 +541,4 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-09 22:13:43
+-- Dump completed on 2026-12-09 22:36:47

@@ -4,7 +4,7 @@
 |---|---|
 | Nama | Ida Bagus Gde Dimas Sutha Maha |
 | NRP | 5025241218 |
-| Kelas | PBKK <ISI_KELAS> |
+| Kelas | PBKK X |
 | Framework | CodeIgniter 4.7.7 (PHP 8.3, MariaDB 11) |
 
 ## 1. Deskripsi dan Posisi di Roadmap
@@ -17,7 +17,7 @@ Minggu ini ShopEase mendapat sistem autentikasi: registrasi, login, session, rol
 | **11** | **Autentikasi: registrasi, login, logout, role, filter, dashboard** | **Tugas ini** |
 | Berikutnya | Keranjang, checkout, pesanan | Belum |
 
-Teks HOL tidak tersedia saat pengerjaan. Struktur tabel, aturan validasi, route, dan perilaku filter mengikuti butir wajib dari brief tugas. Kalimat pesan error ditulis sendiri dalam Bahasa Indonesia. Urutan langkah pada bagian 4 mengikuti penomoran brief (pengujian bagian 12, role bagian 13, checklist bagian 14).
+Struktur tabel, aturan validasi, pesan error, flash message, route, dan perilaku filter mengikuti Hands-On Lab (HOL). Bagian yang bukan dari HOL diberi label "tambahan". Urutan langkah pada bagian 4 mengikuti penomoran HOL (pengujian bagian 12, role bagian 13, checklist bagian 14).
 
 Cara menjalankan:
 
@@ -31,7 +31,9 @@ docker compose exec php php spark db:seed DatabaseSeeder
 docker compose exec php php spark serve --host 0.0.0.0 --port 8080
 ```
 
-Database memakai container sendiri (`auth-db`, port host 3309, database `db_shopease`). PHP berjalan di container `auth-php`. Alasan memakai Docker sama dengan Minggu 10: PHP tidak terpasang di komputer.
+Database memakai container sendiri (`auth-db`, port host 3309, database `db_shopease`).
+
+PHP berjalan di container Docker (`auth-php`), bukan PHP lokal. Komputer ini tidak memiliki PHP dan `sudo` meminta kata sandi, sehingga PHP, Composer, dan MariaDB dijalankan lewat Docker Compose. Container Minggu 10 (`shopease-php`) juga memakai port host 8080 untuk `php spark serve`. Hentikan dulu sebelum menjalankan Minggu 11 dengan `docker compose stop` di folder `minggu-10-ci4-shopease`, supaya port 8080 kosong.
 
 ## 2. Alur Registrasi dan Login
 
@@ -58,7 +60,7 @@ sequenceDiagram
         A->>D: INSERT auth_logs (login_failed / locked)
         A-->>B: redirect /login + "Email atau password salah."
     else berhasil
-        A->>S: regenerate(true), simpan id_user, role, last_activity
+        A->>S: regenerate(true), simpan user_id, name, email, role, last_activity
         A->>D: INSERT auth_logs (login_success)
         A-->>B: redirect sesuai role (/admin, /operator, /)
     end
@@ -144,19 +146,35 @@ Aturan validasi berada di `Config\Validation`:
 'password_confirm' => 'required|matches[password]',
 ```
 
-`store()` membersihkan email (trim dan huruf kecil), memvalidasi, lalu menyimpan password sebagai hash. Role selalu `customer` dari server dan tidak pernah dibaca dari form.
+Pesan validasi mengikuti HOL:
+
+| Field | Aturan | Pesan |
+|---|---|---|
+| name | `required` | Nama wajib diisi. |
+| name | `min_length[3]` | Nama minimal 3 karakter. |
+| email | `required` | Email wajib diisi. |
+| email | `valid_email` | Format email tidak valid. |
+| email | `is_unique[users.email]` | Email sudah terdaftar. |
+| password | `required` | Password wajib diisi. |
+| password | `min_length[8]` | Password minimal 8 karakter. |
+| password_confirm | `required` | Konfirmasi password wajib diisi. |
+| password_confirm | `matches[password]` | Konfirmasi password tidak sama. |
+
+Tambahan: `max_length` pada nama dan email, serta field `phone` dan `address` yang opsional (telepon divalidasi dengan regex nomor Indonesia).
+
+`store()` membersihkan nama (trim) dan email (`strtolower(trim())`), memvalidasi, lalu menyimpan password sebagai hash. Role selalu `customer` dari server dan tidak pernah dibaca dari form. `phone` dan `address` diambil dari form.
 
 ```php
 $id = $this->users->insert([
     'name' => $data['name'], 'email' => $data['email'],
     'password' => password_hash($data['password'], PASSWORD_DEFAULT),
-    'role' => 'customer',
+    'role' => 'customer', 'phone' => $phone, 'address' => $address,
 ], true);
 ```
 
 ### Langkah 6. View registrasi
 
-Halaman memakai layout ShopEase Minggu 10 (bukan HTML terpisah dengan CDN). Error tampil per field dan input lama dikembalikan, kecuali password.
+Halaman memakai layout ShopEase Minggu 10 (bukan HTML terpisah dengan CDN). Form berisi nama, email, password, konfirmasi, serta telepon dan alamat (opsional). Error tampil per field dan input lama dikembalikan, kecuali password.
 
 ![Form registrasi](docs/images/r01-register.png)
 
@@ -168,7 +186,7 @@ Email yang sudah terdaftar ditolak oleh `is_unique`.
 
 ![Email duplikat](docs/images/r03-register-email-duplikat.png)
 
-Registrasi sukses diarahkan ke halaman login dengan pesan sukses. Pengguna tidak langsung login.
+Registrasi sukses diarahkan ke halaman login dengan pesan "Registrasi berhasil. Silakan login." Pengguna tidak langsung login.
 
 ![Registrasi sukses](docs/images/r04-register-sukses-ke-login.png)
 
@@ -179,7 +197,7 @@ Setelah email dan password cocok, session diganti id-nya (`regenerate(true)`) la
 ```php
 session()->regenerate(true);              // cegah session fixation
 session()->set([
-    'isLoggedIn' => true, 'id_user' => (int) $user['id_user'],
+    'isLoggedIn' => true, 'user_id' => (int) $user['id_user'],
     'name' => $user['name'], 'email' => $user['email'],
     'role' => $user['role'], 'last_activity' => time(),
 ]);
@@ -190,18 +208,20 @@ return redirect()->to($tujuan ?? role_home($user['role']));   // admin /admin, o
 
 ![Halaman login](docs/images/l01-login.png)
 
-Login gagal selalu menampilkan pesan yang sama, baik password salah maupun email tidak terdaftar.
+Validasi login: email `required|valid_email`, password `required`. Login gagal selalu menampilkan "Email atau password salah.", baik password salah maupun email tidak terdaftar.
 
 ![Login gagal generik](docs/images/l02-login-gagal-generik.png)
 
 ### Langkah 9. Logout
 
-Logout hanya lewat `POST /logout` dengan token CSRF. Request GET menghasilkan 404. Seluruh data session dihapus lalu id session diganti.
+Logout hanya lewat `POST /logout` dengan token CSRF. Request GET menghasilkan 404. Kejadian dicatat ke `auth_logs` lebih dulu, lalu session dihancurkan dan diredirect ke `/login` dengan pesan "Anda berhasil logout."
 
 ```php
+$this->logs->record('logout', (int) session('user_id'), (string) session('email'));   // sebelum destroy
 session()->remove(array_keys($_SESSION ?? []));
-session()->regenerate(true);
-return redirect()->to(url_to('login'))->with('success', 'Kamu sudah keluar.');
+session()->destroy();
+session()->start();   // sesi baru yang bersih agar pesan flash tidak hilang (dilewati di lingkungan testing)
+return redirect()->to(url_to('login'))->with('success', 'Anda berhasil logout.');
 ```
 
 ![Setelah logout](docs/images/o01-logout.png)
@@ -318,13 +338,20 @@ Setiap perubahan dicatat di `auth_logs` dengan detail JSON `{by, from, to}`.
 ### D. Keamanan login
 
 - Pesan gagal selalu "Email atau password salah." Untuk email tidak terdaftar, `password_verify` tetap dijalankan terhadap hash palsu agar waktu respons mirip.
-- Lockout per akun: migration tambahan `failed_login_attempts` dan `locked_until`. Lima gagal berturut-turut mengunci akun 5 menit. Penghitung di-reset setelah login sukses. Selama terkunci, password benar pun ditolak.
+- Lockout lima gagal berturut-turut selama 5 menit, tanpa membocorkan apakah email terdaftar. Ada dua lapis:
+  1. Cache: percobaan gagal dihitung per kombinasi email (huruf kecil) dan IP, juga untuk email yang tidak terdaftar. Pesan terkunci identik untuk email terdaftar maupun tidak.
+  2. Database: migration tambahan `failed_login_attempts` dan `locked_until` mengunci akun yang ada. Penghitung di-reset setelah login sukses. Selama terkunci, password benar pun ditolak.
 
 ```php
-if ($jumlah >= self::MAKS_GAGAL) {
-    $sampai = date('Y-m-d H:i:s', time() + self::MENIT_KUNCI * 60);
-    $this->users->update($id, ['failed_login_attempts' => 0, 'locked_until' => $sampai]);
+const PESAN_KUNCI = ' Terlalu banyak percobaan, coba lagi beberapa menit.';
+// ...
+if ($jumlah >= self::MAKS_GAGAL || $dbJumlah >= self::MAKS_GAGAL) {
+    cache()->save($this->kunciCache('kunci', $email), 1, 300);   // berlaku untuk email apa pun
+    if ($user) {
+        $this->users->update($id, ['failed_login_attempts' => 0, 'locked_until' => $sampai]);
+    }
     $this->logs->record('locked', $id, $email, ['locked_until' => $sampai]);
+    return self::PESAN_KUNCI;
 }
 ```
 
@@ -385,8 +412,8 @@ Ditolak berarti redirect ke beranda dengan pesan. Ke login berarti redirect ke `
 | Ancaman | Mitigasi |
 |---|---|
 | Brute force password | Lockout 5 gagal = 5 menit, throttle 10 per menit per IP, log `login_failed` dan `locked` |
-| User enumeration | Pesan generik, `password_verify` dengan hash palsu, tanpa petunjuk berbeda untuk email tidak terdaftar. Catatan: pesan akun terkunci menambah info "coba lagi beberapa menit", sehingga email terdaftar bisa terdeteksi setelah 5 percobaan |
-| Session fixation | `session()->regenerate(true)` setelah login, ganti password, dan logout |
+| User enumeration | Pesan gagal generik, `password_verify` dengan hash palsu, dan lockout cache per email + IP yang juga berlaku untuk email tidak terdaftar, sehingga pesan terkunci sama untuk keduanya. Sisa celah kecil: akun yang dikunci oleh percobaan dari IP lain terlihat terkunci bagi IP yang belum mencoba |
+| Session fixation | `session()->regenerate(true)` setelah login dan ganti password, `session()->destroy()` saat logout |
 | Session tidak aktif | Idle timeout 30 menit, cookie `httponly` dan `SameSite=Lax` |
 | CSRF | Filter `csrf` global, logout hanya POST dengan token |
 | Open redirect | `safe_redirect()` hanya menerima path internal |
@@ -396,7 +423,7 @@ Ditolak berarti redirect ke beranda dengan pesan. Ke login berarti redirect ke `
 
 ## 8. Pengujian
 
-PHPUnit memakai `FeatureTestTrait` dan `DatabaseTestTrait` pada database `db_shopease_test`. Hasil: 92 tes, 283 assertion, lulus. Playwright (Chromium): 21 tes lulus, termasuk uji lebar 360, 768, 1024, dan 1440 px untuk halaman login, registrasi, akun, dan admin.
+PHPUnit memakai `FeatureTestTrait` dan `DatabaseTestTrait` pada database `db_shopease_test`. Hasil: 97 tes, 296 assertion, lulus. Playwright (Chromium): 22 tes lulus, termasuk uji lebar 360, 768, 1024, dan 1440 px untuk halaman login, registrasi, akun, dan admin.
 
 | No | Skenario | Diharapkan | Hasil |
 |---|---|---|---|
@@ -426,6 +453,10 @@ PHPUnit memakai `FeatureTestTrait` dan `DatabaseTestTrait` pada database `db_sho
 | 24 | Login lebih dari 10 per menit | Ditolak throttler | Lulus |
 | 25 | Password tidak masuk flash input | Hanya email yang kembali | Lulus |
 | 26 | Semua event tercatat di `auth_logs` | 7 event ada | Lulus |
+| 27 | Email tidak terdaftar gagal 5 kali | Pesan terkunci sama persis dengan email terdaftar | Lulus |
+| 28 | Kunci cache berlaku per email dan IP | Email lain dari IP yang sama belum terkunci | Lulus |
+| 29 | Pesan validasi registrasi dan flash | Sama dengan teks HOL | Lulus |
+| 30 | `phone` dan `address` pada registrasi | Tersimpan | Lulus |
 
 Pengujian admin terakhir (no. 20) dilakukan langsung pada model, karena lewat HTTP satu-satunya cara menurunkan admin terakhir adalah menurunkan diri sendiri, yang sudah ditolak lebih dulu (no. 19).
 
@@ -447,7 +478,10 @@ Butir disusun dari syarat wajib pada brief tugas.
 - [x] Password tersimpan sebagai hash
 - [x] Akun admin dan operator dibuat lewat seeder dan lewat cara `UPDATE` (bukti SQL)
 - [x] Delapan skenario uji HOL lulus
-- [ ] Teks pesan error dan butir checklist yang persis sama dengan dokumen HOL: tidak dapat diverifikasi karena dokumen HOL tidak tersedia
+- [x] Pesan validasi dan flash message sama dengan HOL
+- [x] Session menyimpan `isLoggedIn`, `user_id`, `name`, `email`, `role`
+- [x] Logout memakai `session()->destroy()` dan kejadian dicatat sebelum destroy
+- [x] `BaseController` memuat helper `url` dan `form` (ditambah `shop` dan `auth`)
 
 ## 10. Akun Uji (Khusus Development)
 
@@ -463,13 +497,13 @@ Akun ini dibuat oleh `UserSeeder` dan hanya untuk development. Jangan dipakai di
 
 | Kendala | Solusi |
 |---|---|
-| Dokumen HOL tidak tersedia | Struktur dan aturan diambil dari brief. Pesan error ditulis sendiri, dan hal ini dicantumkan di checklist |
 | Tabel `users` Minggu 10 berbeda dari HOL (`id`, `password_hash`, `is_active`, tanpa `address` dan `operator`) | Migration diubah dan semua FK diarahkan ke `id_user`. Minggu 10 tidak disentuh karena folder baru |
 | `payments.verified_by` pada brief tidak ada di skema Minggu 10 | Tidak ada FK yang perlu diubah, dicatat di langkah 2 |
 | Rute lama `/akun/masuk` dan `/admin` berupa placeholder | Diganti route autentikasi dan group terlindungi. Tes placeholder diganti tes login dan register |
 | Flash `withInput()` ikut menyimpan password ke sesi | Dibuat `flash_old_input()` yang membuang field password, dipakai juga oleh throttler |
 | Batas throttler 10 per menit dapat menggagalkan urutan uji Playwright yang banyak login | Cache dikosongkan sebelum setiap blok login pada uji |
-| Pesan flash tidak bisa ditulis setelah `session()->destroy()` | Logout mengosongkan session dengan `remove()` lalu `regenerate(true)`, sehingga pesan "Kamu sudah keluar." tetap tampil |
+| Pesan flash hilang setelah `session()->destroy()`, dan `destroy()` tidak berbuat apa-apa di lingkungan testing | Data dikosongkan dengan `remove()`, lalu `destroy()` dan `session()->start()` agar sesi baru menampung flash |
+| Pesan akun terkunci membocorkan email terdaftar | Lockout cache per email + IP yang berlaku untuk semua email, dengan pesan yang sama |
 | Pada FeatureTestTrait `$_SESSION` direset tiap request | Tes yang butuh beberapa langkah memakai `withSession()` di setiap langkah |
 | Overflow horizontal di `/admin/users` pada 360 px | Label `visually-hidden` yang `position: absolute` keluar dari `.table-responsive`. Diberi `position: relative` |
 | Tombol Daftar turun baris di navbar saat berisi tombol login | `flex-lg-nowrap` pada area aksi, nama di tombol diringkas jadi nama depan |

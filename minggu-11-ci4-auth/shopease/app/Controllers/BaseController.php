@@ -22,6 +22,9 @@ use Psr\Log\LoggerInterface;
  */
 abstract class BaseController extends Controller
 {
+    /** Helper HOL: url dan form. shop dan auth adalah helper tambahan milik ShopEase. */
+    protected $helpers = ['url', 'form', 'shop', 'auth'];
+
     /**
      * Be sure to declare properties for any property fetch you initialized.
      * The creation of dynamic property is deprecated in PHP 8.2.
@@ -38,7 +41,6 @@ abstract class BaseController extends Controller
     {
         // Load here all helpers you want to be available in your controllers that extend BaseController.
         // Caution: Do not put the this below the parent::initController() call below.
-        $this->helpers = ['url', 'form', 'shop', 'auth'];
 
         // Caution: Do not edit this line.
         parent::initController($request, $response, $logger);

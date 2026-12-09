@@ -24,7 +24,7 @@ class SessionTimeout implements FilterInterface
 
         $terakhir = (int) $session->get('last_activity');
         if ($terakhir > 0 && (time() - $terakhir) > self::IDLE_SECONDS) {
-            $userId = (int) $session->get('id_user');
+            $userId = (int) $session->get('user_id');
             $email  = (string) $session->get('email');
             $session->remove(array_keys($_SESSION ?? []));
             $session->regenerate(true);

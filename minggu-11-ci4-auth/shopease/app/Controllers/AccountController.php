@@ -19,13 +19,13 @@ class AccountController extends BaseController
     /** Dashboard customer. */
     public function index(): string
     {
-        return view('account/dashboard', ['user' => $this->users->find((int) session('id_user'))]);
+        return view('account/dashboard', ['user' => $this->users->find((int) session('user_id'))]);
     }
 
     public function profile(): string
     {
         return view('account/profile', [
-            'user'   => $this->users->find((int) session('id_user')),
+            'user'   => $this->users->find((int) session('user_id')),
             'errors' => session('errors') ?? [],
         ]);
     }
@@ -45,7 +45,7 @@ class AccountController extends BaseController
             return redirect()->to(url_to('akun.profile'))->with('errors', $this->validator->getErrors());
         }
 
-        $id = (int) session('id_user');
+        $id = (int) session('user_id');
         // Hanya tiga kolom ini yang boleh diubah dari form profil (role dan email tidak).
         $this->users->update($id, [
             'name'    => $data['name'],
@@ -70,7 +70,7 @@ class AccountController extends BaseController
             'new_password_confirm' => (string) $this->request->getPost('new_password_confirm'),
         ];
         $v      = config('Validation');
-        $user   = $this->users->find((int) session('id_user'));
+        $user   = $this->users->find((int) session('user_id'));
         $valid  = $this->validateData($data, $v->password_change, $v->password_change_errors);
         $errors = $valid ? [] : $this->validator->getErrors();
 

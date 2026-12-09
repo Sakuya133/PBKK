@@ -80,9 +80,12 @@ class Validation extends BaseConfig
     /** @var array<string,string> */
     public array $register = [
         'name'             => 'required|min_length[3]|max_length[100]',
-        'email'            => 'required|valid_email|max_length[100]|is_unique[users.email]',
+        'email'            => 'required|valid_email|is_unique[users.email]|max_length[100]', // max_length: tambahan
         'password'         => 'required|min_length[8]',
         'password_confirm' => 'required|matches[password]',
+        // tambahan (bukan HOL): phone dan address bersifat opsional
+        'phone'            => 'permit_empty|regex_match[/^(\+62|62|0)8[1-9][0-9]{6,10}$/]',
+        'address'          => 'permit_empty|max_length[500]',
     ];
 
     /** @var array<string,array<string,string>> */
@@ -104,8 +107,10 @@ class Validation extends BaseConfig
         ],
         'password_confirm' => [
             'required' => 'Konfirmasi password wajib diisi.',
-            'matches'  => 'Konfirmasi password tidak cocok.',
+            'matches'  => 'Konfirmasi password tidak sama.',
         ],
+        'phone'   => ['regex_match' => 'Nomor telepon tidak valid. Contoh: 081234567890 atau +6281234567890.'],
+        'address' => ['max_length' => 'Alamat maksimal 500 karakter.'],
     ];
 
     /** @var array<string,string> */
@@ -151,6 +156,6 @@ class Validation extends BaseConfig
             'regex_match' => 'Password baru harus mengandung huruf dan angka.',
             'not_common'  => 'Password terlalu umum. Pilih password lain.',
         ],
-        'new_password_confirm' => ['required' => 'Konfirmasi password wajib diisi.', 'matches' => 'Konfirmasi password tidak cocok.'],
+        'new_password_confirm' => ['required' => 'Konfirmasi password wajib diisi.', 'matches' => 'Konfirmasi password tidak sama.'],
     ];
 }

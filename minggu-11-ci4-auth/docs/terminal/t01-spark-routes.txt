@@ -1,5 +1,5 @@
 
-CodeIgniter v4.7.7 Command Line Tool - Server Time: 2026-12-09 22:12:59 UTC+07:00
+CodeIgniter v4.7.7 Command Line Tool - Server Time: 2026-12-09 22:36:03 UTC+07:00
 
 +--------+---------------------------+----------------------+-------------------------------------------------------+-----------------------------------------+---------------------+
 | Method | Route                     | Name                 | Handler                                               | Before Filters                          | After Filters       |

@@ -15,6 +15,7 @@ class AuthController extends BaseController
     public const MAKS_GAGAL      = 5;
     public const MENIT_KUNCI     = 5;
     public const PESAN_GAGAL     = 'Email atau password salah.';
+    public const PESAN_KUNCI     = ' Terlalu banyak percobaan, coba lagi beberapa menit.';
 
     /**
      * Hash bcrypt (cost 10) dari string acak yang tidak dipakai siapa pun.
@@ -50,6 +51,8 @@ class AuthController extends BaseController
             'email'            => strtolower(trim((string) $this->request->getPost('email'))),
             'password'         => (string) $this->request->getPost('password'),
             'password_confirm' => (string) $this->request->getPost('password_confirm'),
+            'phone'            => preg_replace('/[\s-]+/', '', trim((string) $this->request->getPost('phone'))),   // tambahan
+            'address'          => trim((string) $this->request->getPost('address')),                              // tambahan
         ];
         $v = config('Validation');
 
@@ -65,10 +68,12 @@ class AuthController extends BaseController
             'email'    => $data['email'],
             'password' => password_hash($data['password'], PASSWORD_DEFAULT),
             'role'     => 'customer',
+            'phone'    => $data['phone'] !== '' ? $data['phone'] : null,
+            'address'  => $data['address'] !== '' ? $data['address'] : null,
         ], true);
         $this->logs->record('register', (int) $id, $data['email']);
 
-        return redirect()->to(url_to('login'))->with('success', 'Registrasi berhasil. Silakan masuk.');
+        return redirect()->to(url_to('login'))->with('success', 'Registrasi berhasil. Silakan login.');
     }
 
     // --------------------------------------------------------------------- Login
@@ -104,20 +109,18 @@ class AuthController extends BaseController
         // Selalu jalankan password_verify, juga untuk email yang tidak terdaftar.
         $cocok = password_verify($password, $user['password'] ?? self::HASH_PALSU);
 
-        if ($user && $this->terkunci($user)) {
-            $this->logs->record('login_failed', (int) $user['id_user'], $email, ['reason' => 'account_locked']);
+        // Kunci per kombinasi email + IP (cache) berlaku untuk email terdaftar maupun tidak,
+        // sehingga pesan terkunci tidak membocorkan apakah email ada. Kunci per akun (DB)
+        // tetap dipakai untuk akun yang ada.
+        if ($this->terkunciCache($email) || ($user && $this->terkunci($user))) {
+            $this->logs->record('login_failed', $user ? (int) $user['id_user'] : null, $email, ['reason' => 'locked']);
             flash_old_input();
 
-            return redirect()->to($balik)->with('error', self::PESAN_GAGAL . ' Akun dikunci sementara, coba lagi beberapa menit.');
+            return redirect()->to($balik)->with('error', self::PESAN_GAGAL . self::PESAN_KUNCI);
         }
 
         if (! $user || ! $cocok) {
-            $pesan = self::PESAN_GAGAL;
-            if ($user) {
-                $pesan .= $this->catatGagal($user, $email);
-            } else {
-                $this->logs->record('login_failed', null, $email, ['reason' => 'unknown_email']);
-            }
+            $pesan = self::PESAN_GAGAL . $this->catatGagal($user, $email);
             flash_old_input();
 
             return redirect()->to($balik)->with('error', $pesan);
@@ -125,10 +128,11 @@ class AuthController extends BaseController
 
         // Berhasil: reset penghitung, ganti id sesi (cegah session fixation), simpan identitas.
         $this->users->update($user['id_user'], ['failed_login_attempts' => 0, 'locked_until' => null]);
+        cache()->delete($this->kunciCache('gagal', $email));
         session()->regenerate(true);
         session()->set([
             'isLoggedIn'    => true,
-            'id_user'       => (int) $user['id_user'],
+            'user_id'       => (int) $user['id_user'],
             'name'          => $user['name'],
             'email'         => $user['email'],
             'role'          => $user['role'],
@@ -143,14 +147,17 @@ class AuthController extends BaseController
 
     public function logout(): RedirectResponse
     {
+        // Catat dulu, baru hancurkan session.
         if (is_logged_in()) {
-            $this->logs->record('logout', (int) session('id_user'), (string) session('email'));
+            $this->logs->record('logout', (int) session('user_id'), (string) session('email'));
         }
-        // Hapus seluruh data sesi lalu ganti id sesi.
-        session()->remove(array_keys($_SESSION ?? []));
-        session()->regenerate(true);
+        session()->remove(array_keys($_SESSION ?? []));   // juga efektif di lingkungan testing, tempat destroy() tidak berbuat apa-apa
+        session()->destroy();
+        if (ENVIRONMENT !== 'testing') {
+            session()->start();   // sesi baru yang bersih, supaya pesan flash di bawah tidak hilang (di testing destroy() tidak aktif)
+        }
 
-        return redirect()->to(url_to('login'))->with('success', 'Kamu sudah keluar.');
+        return redirect()->to(url_to('login'))->with('success', 'Anda berhasil logout.');
     }
 
     // ------------------------------------------------------------------- Pembantu
@@ -160,21 +167,45 @@ class AuthController extends BaseController
         return ! empty($user['locked_until']) && strtotime($user['locked_until']) > time();
     }
 
-    /** Menambah hitungan gagal; mengunci akun pada kegagalan ke-5. Mengembalikan tambahan pesan. */
-    private function catatGagal(array $user, string $email): string
+    private function kunciCache(string $jenis, string $email): string
     {
-        $jumlah = (int) $user['failed_login_attempts'] + 1;
-        $id     = (int) $user['id_user'];
-        $this->logs->record('login_failed', $id, $email, ['attempt' => $jumlah]);
+        return 'login_' . $jenis . '_' . md5($email . '|' . $this->request->getIPAddress());
+    }
 
-        if ($jumlah >= self::MAKS_GAGAL) {
-            $sampai = date('Y-m-d H:i:s', time() + self::MENIT_KUNCI * 60);
-            $this->users->update($id, ['failed_login_attempts' => 0, 'locked_until' => $sampai]);
+    private function terkunciCache(string $email): bool
+    {
+        return cache()->get($this->kunciCache('kunci', $email)) !== null;
+    }
+
+    /**
+     * Mencatat kegagalan. Hitungan per email + IP disimpan di cache (juga untuk email tidak
+     * terdaftar). Pada kegagalan ke-5 kunci cache dipasang selama MENIT_KUNCI menit, dan untuk
+     * akun yang ada, kunci DB (locked_until) ikut dipasang. Mengembalikan tambahan pesan.
+     */
+    private function catatGagal(?array $user, string $email): string
+    {
+        $ttl    = self::MENIT_KUNCI * 60;
+        $kunci  = $this->kunciCache('gagal', $email);
+        $jumlah = (int) cache()->get($kunci) + 1;
+        $id     = $user ? (int) $user['id_user'] : null;
+        $this->logs->record('login_failed', $id, $email, $user ? ['attempt' => $jumlah] : ['reason' => 'unknown_email', 'attempt' => $jumlah]);
+
+        $dbJumlah = $user ? (int) $user['failed_login_attempts'] + 1 : 0;
+        if ($jumlah >= self::MAKS_GAGAL || $dbJumlah >= self::MAKS_GAGAL) {
+            $sampai = date('Y-m-d H:i:s', time() + $ttl);
+            cache()->save($this->kunciCache('kunci', $email), 1, $ttl);
+            cache()->delete($kunci);
+            if ($user) {
+                $this->users->update($id, ['failed_login_attempts' => 0, 'locked_until' => $sampai]);
+            }
             $this->logs->record('locked', $id, $email, ['locked_until' => $sampai]);
 
-            return ' Akun dikunci sementara, coba lagi beberapa menit.';
+            return self::PESAN_KUNCI;
         }
-        $this->users->update($id, ['failed_login_attempts' => $jumlah]);
+        cache()->save($kunci, $jumlah, $ttl);
+        if ($user) {
+            $this->users->update($id, ['failed_login_attempts' => $dbJumlah]);
+        }
 
         return '';
     }

@@ -16,7 +16,7 @@ test.beforeAll(() => { resetDb(); });
 // ------------------------------------------------------------------ Registrasi
 
 test('r01 halaman registrasi', async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 1000 });
+  await page.setViewportSize({ width: 1366, height: 1200 });
   await page.goto('/register');
   await expect(page.locator('h1')).toHaveText('Buat akun ShopEase');
   await expect(page.locator('input[name=csrf_test_name]').first()).toBeAttached();
@@ -24,7 +24,7 @@ test('r01 halaman registrasi', async ({ page }) => {
 });
 
 test('r02 registrasi gagal validasi', async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 1100 });
+  await page.setViewportSize({ width: 1366, height: 1250 });
   await page.goto('/register');
   await page.fill('#name', 'ab');
   await page.fill('#email', 'bukan-email');
@@ -35,14 +35,14 @@ test('r02 registrasi gagal validasi', async ({ page }) => {
   await expect(page.locator('#e-name')).toHaveText('Nama minimal 3 karakter.');
   await expect(page.locator('#e-email')).toHaveText('Format email tidak valid.');
   await expect(page.locator('#e-password')).toHaveText('Password minimal 8 karakter.');
-  await expect(page.locator('#e-password_confirm')).toHaveText('Konfirmasi password tidak cocok.');
+  await expect(page.locator('#e-password_confirm')).toHaveText('Konfirmasi password tidak sama.');
   await expect(page.locator('#name')).toHaveValue('ab');          // input lama kembali
   await expect(page.locator('#password')).toHaveValue('');         // password tidak dikembalikan
   await shot(page, 'r02-register-validasi-gagal');
 });
 
 test('r03 registrasi email duplikat', async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 1000 });
+  await page.setViewportSize({ width: 1366, height: 1200 });
   await page.goto('/register');
   await page.fill('#name', 'Pelanggan Ganda');
   await page.fill('#email', 'customer@shopease.test');
@@ -59,10 +59,15 @@ test('r04 registrasi sukses menuju login', async ({ page }) => {
   await page.fill('#email', BARU.email.toUpperCase());               // dinormalisasi ke huruf kecil
   await page.fill('#password', BARU.password);
   await page.fill('#password_confirm', BARU.password);
+  await page.fill('#phone', '0812-3456-7811');
+  await page.fill('#address', 'Jl. Kertajaya No. 5, Surabaya');
   await formAuth(page, 'register').locator('button[type=submit]').click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(flash(page)).toContainText('Registrasi berhasil. Silakan masuk.');
-  expect(sql(`SELECT role, email FROM users WHERE email='${BARU.email}'`)).toContain('customer');
+  await expect(flash(page)).toContainText('Registrasi berhasil. Silakan login.');
+  const baru = sql(`SELECT role, phone, address FROM users WHERE email='${BARU.email}'`);
+  expect(baru).toContain('customer');
+  expect(baru).toContain('081234567811');
+  expect(baru).toContain('Jl. Kertajaya No. 5');
   await shot(page, 'r04-register-sukses-ke-login');
 });
 
@@ -107,10 +112,23 @@ test('l03 akun terkunci setelah 5 gagal', async ({ page }) => {
   await formAuth(page, 'login').locator('button[type=submit]').click();
   await expect(page).toHaveURL(/\/login/);
   await expect(flash(page)).toContainText('Email atau password salah.');
-  await expect(flash(page)).toContainText('Akun dikunci sementara');
+  await expect(flash(page)).toContainText('Terlalu banyak percobaan, coba lagi beberapa menit.');
   await shot(page, 'l03-login-terkunci');
   // buka kunci (simulasi 5 menit berlalu) agar uji berikutnya bisa login
   dbQuery("UPDATE users SET failed_login_attempts=0, locked_until=NULL WHERE email='customer@shopease.test'");
+});
+
+test('email tidak terdaftar gagal 5 kali mendapat pesan terkunci yang sama', async ({ page }) => {
+  clearCache();
+  const pesan = 'Email atau password salah. Terlalu banyak percobaan, coba lagi beberapa menit.';
+  for (let i = 0; i < 5; i++) {
+    await page.goto('/login');
+    await page.fill('#email', 'hantu@shopease.test');
+    await page.fill('#password', 'salahsalah');
+    await formAuth(page, 'login').locator('button[type=submit]').click();
+    await page.waitForLoadState('networkidle');
+  }
+  await expect(flash(page)).toHaveText(new RegExp('^\\s*' + pesan.replace(/\./g, '\\.') + '\\s*$'));
 });
 
 test('open redirect eksternal diabaikan, path internal diikuti', async ({ page }) => {
@@ -185,7 +203,7 @@ test('a01 profil, a02 ubah password gagal, a03 sukses, o01 logout', async ({ pag
   await page.click('form[action$="/akun/password"] button[type=submit]');
   await expect(page.locator('#e-current_password')).toHaveText('Password lama salah.');
   await expect(page.locator('#e-new_password')).toHaveText('Password terlalu umum. Pilih password lain.');
-  await expect(page.locator('#e-new_password_confirm')).toHaveText('Konfirmasi password tidak cocok.');
+  await expect(page.locator('#e-new_password_confirm')).toHaveText('Konfirmasi password tidak sama.');
   await shot(page, 'a02-ubah-password-gagal', true);
 
   await page.fill('#current_password', 'Customer12345');
@@ -205,7 +223,7 @@ test('a01 profil, a02 ubah password gagal, a03 sukses, o01 logout', async ({ pag
   await page.click('#menuUser');
   await page.getByRole('button', { name: 'Keluar' }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(flash(page)).toContainText('Kamu sudah keluar.');
+  await expect(flash(page)).toContainText('Anda berhasil logout.');
   await expect(page.locator('a:has-text("Daftar")').first()).toBeVisible();
   await shot(page, 'o01-logout');
   await page.goto('/akun');                                           // sesi sudah berakhir

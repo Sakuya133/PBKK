@@ -42,7 +42,7 @@ final class AuthTest extends ShopTestCase
     {
         $hasil = $this->postCsrf('register', $this->validRegister(['password_confirm' => 'lain12345']));
         $hasil->assertRedirectTo(site_url('register'));
-        $this->assertSame('Konfirmasi password tidak cocok.', $_SESSION['errors']['password_confirm'] ?? null);
+        $this->assertSame('Konfirmasi password tidak sama.', $_SESSION['errors']['password_confirm'] ?? null);
     }
 
     public function testHol5LoginBenar(): void
@@ -66,7 +66,8 @@ final class AuthTest extends ShopTestCase
         $hasil = $this->asCustomer()->postCsrf('logout');
         $hasil->assertRedirectTo(site_url('login'));
         $this->assertArrayNotHasKey('isLoggedIn', $_SESSION);
-        $this->assertArrayNotHasKey('id_user', $_SESSION);
+        $this->assertArrayNotHasKey('user_id', $_SESSION);
+        $this->assertSame(1, $this->logCount('logout'));            // tercatat sebelum session dihancurkan
     }
 
     public function testHol8HalamanTerlindungiTanpaLoginKeLogin(): void
@@ -88,6 +89,35 @@ final class AuthTest extends ShopTestCase
         $this->assertNotSame('rahasia123', $row['password']);
         $this->assertStringStartsWith('$2y$', $row['password']);
         $this->assertTrue(password_verify('rahasia123', $row['password']));
+    }
+
+    public function testPhoneDanAddressDariFormTersimpan(): void
+    {
+        $this->postCsrf('register', $this->validRegister(['phone' => '0812-3456-7890', 'address' => 'Jl. Mawar 3']));
+        $row = $this->userRow('budi@example.test');
+        $this->assertSame('081234567890', $row['phone']);
+        $this->assertSame('Jl. Mawar 3', $row['address']);
+        $this->assertSame('Registrasi berhasil. Silakan login.', $_SESSION['success']);
+    }
+
+    public function testPesanValidasiRegistrasiSesuaiHol(): void
+    {
+        $this->postCsrf('register', ['name' => '', 'email' => '', 'password' => '', 'password_confirm' => '']);
+        $this->assertSame([
+            'name'             => 'Nama wajib diisi.',
+            'email'            => 'Email wajib diisi.',
+            'password'         => 'Password wajib diisi.',
+            'password_confirm' => 'Konfirmasi password wajib diisi.',
+        ], $_SESSION['errors']);
+        $this->postCsrf('register', $this->validRegister(['name' => 'ab', 'email' => 'bukan-email']));
+        $this->assertSame('Nama minimal 3 karakter.', $_SESSION['errors']['name']);
+        $this->assertSame('Format email tidak valid.', $_SESSION['errors']['email']);
+    }
+
+    public function testPesanLogoutSesuaiHol(): void
+    {
+        $this->asCustomer()->postCsrf('logout');
+        $this->assertSame('Anda berhasil logout.', $_SESSION['success'] ?? null);
     }
 
     public function testRoleDariFormDiabaikan(): void
@@ -131,7 +161,31 @@ final class AuthTest extends ShopTestCase
             ->assertRedirectTo(site_url('login'));
         $this->assertArrayNotHasKey('isLoggedIn', $_SESSION);
         $this->assertStringContainsString('Email atau password salah.', $_SESSION['error']);
-        $this->assertStringContainsString('beberapa menit', $_SESSION['error']);
+        $this->assertStringContainsString('Terlalu banyak percobaan, coba lagi beberapa menit.', $_SESSION['error']);
+    }
+
+    public function testEmailTidakTerdaftarGagalLimaKaliMendapatPesanTerkunciYangSama(): void
+    {
+        $terkunci = 'Email atau password salah. Terlalu banyak percobaan, coba lagi beberapa menit.';
+        for ($i = 0; $i < 5; $i++) {
+            $this->postCsrf('login', ['email' => 'tidakada@example.test', 'password' => 'salahsalah']);
+        }
+        $this->assertSame($terkunci, $_SESSION['error']);
+        $this->postCsrf('login', ['email' => 'tidakada@example.test', 'password' => 'apapun12345']);
+        $this->assertSame($terkunci, $_SESSION['error']);
+        $this->assertSame(1, $this->logCount('locked'));
+        // pesan yang sama persis dengan yang diterima email terdaftar (lihat tes lockout akun)
+        $this->assertSame($terkunci, 'Email atau password salah.' . \App\Controllers\AuthController::PESAN_KUNCI);
+    }
+
+    public function testKunciCacheBerlakuPerEmailDanIp(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postCsrf('login', ['email' => 'tidakada@example.test', 'password' => 'salahsalah']);
+        }
+        // email lain dari IP yang sama belum terkunci: pesan biasa
+        $this->postCsrf('login', ['email' => 'lain@example.test', 'password' => 'salahsalah']);
+        $this->assertSame('Email atau password salah.', $_SESSION['error']);
     }
 
     public function testLoginBerhasilSetelahKunciKedaluwarsaDanResetPenghitung(): void

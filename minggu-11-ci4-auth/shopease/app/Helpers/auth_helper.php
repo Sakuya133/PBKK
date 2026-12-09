@@ -12,7 +12,7 @@ if (! function_exists('is_logged_in')) {
 }
 
 if (! function_exists('current_user')) {
-    /** @return array{id_user:int,name:string,email:string,role:string}|null */
+    /** @return array{user_id:int,name:string,email:string,role:string}|null */
     function current_user(): ?array
     {
         if (! is_logged_in()) {
@@ -20,7 +20,7 @@ if (! function_exists('current_user')) {
         }
 
         return [
-            'id_user' => (int) session()->get('id_user'),
+            'user_id' => (int) session()->get('user_id'),
             'name'    => (string) session()->get('name'),
             'email'   => (string) session()->get('email'),
             'role'    => (string) session()->get('role'),

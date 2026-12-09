@@ -1,0 +1,48 @@
+Runtime:       PHP 8.3.37
+Configuration: /app/shopease/phpunit.dist.xml
+
+................................                                  32 / 32 (100%)
+
+Time: 00:04.159, Memory: 16.00 MB
+
+Catalog (Tests\Feature\Catalog)
+ ✔ Beranda tidak menampilkan produk inactive
+ ✔ Katalog tidak menampilkan produk inactive
+ ✔ Pagination delapan produk per halaman
+ ✔ Urut harga termurah dahulu
+ ✔ Pencarian tanpa hasil
+ ✔ Keluaran di escape
+ ✔ Pencarian dan filter kategori
+ ✔ Navbar memuat kategori dari view cell
+
+Contact (Tests\Feature\Contact)
+ ✔ Post valid tersimpan di database
+ ✔ Post tidak valid diarahkan kembali dengan error
+ ✔ Pesan kosong ditolak dengan pesan bahasa indonesia
+ ✔ Tanpa token csrf ditolak
+ ✔ Honeypot terisi ditolak
+ ✔ Honeypot terisi tidak menyimpan data
+ ✔ Throttler membatasi lima kali per menit
+
+Health
+ ✔ Is defined app path
+ ✔ Base url has been set
+
+Routing (Tests\Feature\Routing)
+ ✔ Route get membalas 200 with data set "beranda"
+ ✔ Route get membalas 200 with data set "tentang"
+ ✔ Route get membalas 200 with data set "kontak"
+ ✔ Route get membalas 200 with data set "katalog"
+ ✔ Route get membalas 200 with data set "katalog cari"
+ ✔ Route get membalas 200 with data set "kategori"
+ ✔ Route get membalas 200 with data set "detail produk"
+ ✔ Route get membalas 200 with data set "placeholder admin"
+ ✔ Route get membalas 200 with data set "placeholder akun"
+ ✔ Slug kategori tidak ada menghasilkan 404
+ ✔ Slug produk tidak ada menghasilkan 404
+ ✔ Produk inactive menghasilkan 404
+ ✔ Auto routing mati
+ ✔ Route dengan method salah tidak dikenali
+ ✔ Halaman 404 memakai tampilan shop ease
+
+OK (32 tests, 82 assertions)

@@ -1,0 +1,34 @@
+
+Rolling back migrations to batch:  0
+	Rolling back: (App) 2026-12-09-000012_App\Database\Migrations\AddSoldCountToProducts
+	Rolling back: (App) 2026-12-09-000011_App\Database\Migrations\CreateContactMessages
+	Rolling back: (App) 2026-12-09-000010_App\Database\Migrations\CreateShipments
+	Rolling back: (App) 2026-12-09-000009_App\Database\Migrations\CreatePayments
+	Rolling back: (App) 2026-12-09-000008_App\Database\Migrations\CreateOrderItems
+	Rolling back: (App) 2026-12-09-000007_App\Database\Migrations\CreateOrders
+	Rolling back: (App) 2026-12-09-000006_App\Database\Migrations\CreateAddresses
+	Rolling back: (App) 2026-12-09-000005_App\Database\Migrations\CreateCartItems
+	Rolling back: (App) 2026-12-09-000004_App\Database\Migrations\CreateCarts
+	Rolling back: (App) 2026-12-09-000003_App\Database\Migrations\CreateProducts
+	Rolling back: (App) 2026-12-09-000002_App\Database\Migrations\CreateCategories
+	Rolling back: (App) 2026-12-09-000001_App\Database\Migrations\CreateUsers
+Done rolling back migrations.
+Running all new migrations...
+	Running: (App) 2026-12-09-000001_App\Database\Migrations\CreateUsers
+	Running: (App) 2026-12-09-000002_App\Database\Migrations\CreateCategories
+	Running: (App) 2026-12-09-000003_App\Database\Migrations\CreateProducts
+	Running: (App) 2026-12-09-000004_App\Database\Migrations\CreateCarts
+	Running: (App) 2026-12-09-000005_App\Database\Migrations\CreateCartItems
+	Running: (App) 2026-12-09-000006_App\Database\Migrations\CreateAddresses
+	Running: (App) 2026-12-09-000007_App\Database\Migrations\CreateOrders
+	Running: (App) 2026-12-09-000008_App\Database\Migrations\CreateOrderItems
+	Running: (App) 2026-12-09-000009_App\Database\Migrations\CreatePayments
+	Running: (App) 2026-12-09-000010_App\Database\Migrations\CreateShipments
+	Running: (App) 2026-12-09-000011_App\Database\Migrations\CreateContactMessages
+	Running: (App) 2026-12-09-000012_App\Database\Migrations\AddSoldCountToProducts
+Migrations complete.
+
+
+Seeded: App\Database\Seeds\CategorySeeder
+Seeded: App\Database\Seeds\ProductSeeder
+Seeded: App\Database\Seeds\DatabaseSeeder

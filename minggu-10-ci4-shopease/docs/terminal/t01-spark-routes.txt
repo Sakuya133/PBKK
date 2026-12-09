@@ -1,0 +1,23 @@
+
+CodeIgniter v4.7.7 Command Line Tool - Server Time: 2026-12-09 21:38:58 UTC+07:00
+
++--------+------------------+---------------+-------------------------------------------------+------------------------+-------------------+
+| Method | Route            | Name          | Handler                                         | Before Filters         | After Filters     |
++--------+------------------+---------------+-------------------------------------------------+------------------------+-------------------+
+| GET    | /                | home          | \App\Controllers\HomeController::index          | csrf                   |                   |
+| GET    | about            | »             | \App\Controllers\HomeController::about          | csrf                   |                   |
+| GET    | contact          | »             | \App\Controllers\ContactController::index       | csrf                   |                   |
+| GET    | katalog          | catalog       | \App\Controllers\CatalogController::index       | csrf                   |                   |
+| GET    | kategori/([^/]+) | category      | \App\Controllers\CatalogController::category/$1 | csrf                   |                   |
+| GET    | produk/([^/]+)   | product       | \App\Controllers\ProductController::detail/$1   | csrf                   |                   |
+| GET    | admin            | admin.home    | \App\Controllers\PlaceholderController::admin   | csrf                   |                   |
+| GET    | admin/(.*)       | »             | \App\Controllers\PlaceholderController::admin   | csrf                   |                   |
+| GET    | akun/masuk       | akun.login    | \App\Controllers\PlaceholderController::account | csrf                   |                   |
+| GET    | akun/daftar      | akun.register | \App\Controllers\PlaceholderController::account | csrf                   |                   |
+| GET    | akun/keranjang   | akun.cart     | \App\Controllers\PlaceholderController::account | csrf                   |                   |
+| GET    | akun/(.*)        | »             | \App\Controllers\PlaceholderController::account | csrf                   |                   |
+| POST   | contact          | contact.send  | \App\Controllers\ContactController::send        | csrf honeypot throttle | throttle honeypot |
++--------+------------------+---------------+-------------------------------------------------+------------------------+-------------------+
+
+Required Before Filters: forcehttps, pagecache
+ Required After Filters: pagecache, performance

@@ -2,76 +2,251 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:InventarisLab"
         x:Class="InventarisLab.MainWindow"
-        Title="Inventaris Barang Lab"
-        Width="1100" Height="650"
-        MinWidth="900" MinHeight="550">
-    <Grid ColumnDefinitions="360,*" Margin="16">
+        Title="Inventaris Lab"
+        Width="1100" Height="720"
+        MinWidth="980" MinHeight="680"
+        Background="#F3F4F6">
 
-        <!-- Kolom kiri: form input -->
-        <Border Grid.Column="0" Padding="16" Margin="0,0,16,0"
-                BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="6">
-            <StackPanel Spacing="10">
-                <TextBlock Text="Form Barang" FontSize="18" FontWeight="SemiBold" />
+    <Window.Styles>
+        <!-- Kartu putih dengan bayangan tipis -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BoxShadow" Value="0 1 4 0 #22000000" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#6B7280" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="TextBlock.statAngka">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
 
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Kode Barang" />
-                    <TextBox Name="txtKode" PlaceholderText="Contoh: BRG001" />
-                </StackPanel>
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Nama Barang" />
-                    <TextBox Name="txtNama" />
-                </StackPanel>
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Merek" />
-                    <TextBox Name="txtMerek" />
-                </StackPanel>
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Kategori" />
-                    <ComboBox Name="cmbKategori" HorizontalAlignment="Stretch" PlaceholderText="Pilih kategori">
-                        <ComboBoxItem>Elektronik</ComboBoxItem>
-                        <ComboBoxItem>Jaringan</ComboBoxItem>
-                        <ComboBoxItem>Perkakas</ComboBoxItem>
-                        <ComboBoxItem>Furnitur</ComboBoxItem>
-                        <ComboBoxItem>Alat Tulis</ComboBoxItem>
-                    </ComboBox>
-                </StackPanel>
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Tanggal Masuk" />
-                    <CalendarDatePicker Name="dpTanggal" HorizontalAlignment="Stretch" />
-                </StackPanel>
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Kondisi" />
-                    <StackPanel Orientation="Horizontal" Spacing="16">
-                        <RadioButton Name="rbBaik" GroupName="Kondisi" Content="Baik" />
-                        <RadioButton Name="rbRusak" GroupName="Kondisi" Content="Rusak" />
-                    </StackPanel>
-                </StackPanel>
+        <!-- RadioButton bergaya segmented/toggle -->
+        <Style Selector="RadioButton.seg">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="seg" Background="White" BorderBrush="#D1D5DB" BorderThickness="1"
+                            CornerRadius="6" Padding="10,7">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.seg:pointerover /template/ Border#seg">
+            <Setter Property="Background" Value="#F0FDFA" />
+        </Style>
+        <Style Selector="RadioButton.seg:checked /template/ Border#seg">
+            <Setter Property="Background" Value="#0F766E" />
+            <Setter Property="BorderBrush" Value="#0F766E" />
+        </Style>
+        <Style Selector="RadioButton.seg:checked /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
 
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                    <Button Name="btnTambah" Content="Tambah" Click="BtnTambah_Click" />
-                    <Button Name="btnReset" Content="Reset" Click="BtnReset_Click" />
-                    <Button Name="btnHapus" Content="Hapus" Click="BtnHapus_Click" />
-                </StackPanel>
-            </StackPanel>
-        </Border>
+        <!-- Tombol Hapus: merah outline -->
+        <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#DC2626" />
+            <Setter Property="Foreground" Value="#B91C1C" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FEE2E2" />
+            <Setter Property="BorderBrush" Value="#DC2626" />
+            <Setter Property="Foreground" Value="#B91C1C" />
+        </Style>
 
-        <!-- Kolom kanan: pencarian dan daftar -->
-        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="10">
-            <TextBox Grid.Row="0" Name="txtCari" PlaceholderText="Cari berdasarkan kode, nama, atau merek"
-                     TextChanged="TxtCari_TextChanged" />
-            <DataGrid Grid.Row="1" x:DataType="local:Barang" Name="dgBarang" IsReadOnly="True" AutoGenerateColumns="False"
-                      SelectionMode="Single" GridLinesVisibility="All"
-                      BorderBrush="#CCCCCC" BorderThickness="1">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Kode" Binding="{Binding KodeBarang}" Width="90" />
-                    <DataGridTextColumn Header="Nama" Binding="{Binding NamaBarang}" Width="*" />
-                    <DataGridTextColumn Header="Merek" Binding="{Binding Merek}" Width="100" />
-                    <DataGridTextColumn Header="Kategori" Binding="{Binding Kategori}" Width="100" />
-                    <DataGridTextColumn Header="Tanggal Masuk" Binding="{Binding TanggalTampil}" Width="140" />
-                    <DataGridTextColumn Header="Kondisi" Binding="{Binding Kondisi}" Width="90" />
-                </DataGrid.Columns>
-            </DataGrid>
-            <TextBlock Grid.Row="2" Name="txtJumlah" Text="Menampilkan 0 dari 0 barang" />
+        <!-- Badge kondisi -->
+        <Style Selector="Border.badge">
+            <Setter Property="Background" Value="#FEE2E2" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="10,2" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.badge.baik">
+            <Setter Property="Background" Value="#DCFCE7" />
+        </Style>
+        <Style Selector="Border.badge > TextBlock">
+            <Setter Property="Foreground" Value="#B91C1C" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.badge.baik > TextBlock">
+            <Setter Property="Foreground" Value="#166534" />
+        </Style>
+
+        <!-- Header tabel tebal -->
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Background" Value="#E5E7EB" />
+        </Style>
+    </Window.Styles>
+
+    <Grid>
+        <Grid RowDefinitions="Auto,*">
+
+            <!-- Header bar -->
+            <Border Grid.Row="0" Background="#134E4A" Padding="24,14">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Inventaris Lab" FontSize="22" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="Pencatatan barang laboratorium" FontSize="12" Foreground="#99F6E4" />
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="20" RowSpacing="16">
+
+                <!-- Kartu statistik -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                    <Border Grid.Column="0" Classes="card" ClipToBounds="True">
+                        <Grid ColumnDefinitions="5,*">
+                            <Border Background="#0F766E" />
+                            <StackPanel Grid.Column="1" Margin="16,12">
+                                <TextBlock Text="Total Barang" Classes="label" />
+                                <TextBlock Name="txtTotal" Text="0" Classes="statAngka" Foreground="#0F766E" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1" Classes="card" ClipToBounds="True">
+                        <Grid ColumnDefinitions="5,*">
+                            <Border Background="#16A34A" />
+                            <StackPanel Grid.Column="1" Margin="16,12">
+                                <TextBlock Text="Kondisi Baik" Classes="label" />
+                                <TextBlock Name="txtBaik" Text="0" Classes="statAngka" Foreground="#16A34A" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="2" Classes="card" ClipToBounds="True">
+                        <Grid ColumnDefinitions="5,*">
+                            <Border Background="#DC2626" />
+                            <StackPanel Grid.Column="1" Margin="16,12">
+                                <TextBlock Text="Kondisi Rusak" Classes="label" />
+                                <TextBlock Name="txtRusak" Text="0" Classes="statAngka" Foreground="#DC2626" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Area utama: tabel kiri, form kanan -->
+                <Grid Grid.Row="1" ColumnDefinitions="13*,7*" ColumnSpacing="16">
+
+                    <!-- Kartu tabel -->
+                    <Border Grid.Column="0" Classes="card" Padding="16">
+                        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                            <Grid Grid.Row="0" ColumnDefinitions="*,180" ColumnSpacing="10">
+                                <TextBox Name="txtCari" PlaceholderText="Cari kode, nama, atau merek"
+                                         TextChanged="TxtCari_TextChanged">
+                                    <TextBox.InnerLeftContent>
+                                        <PathIcon Width="16" Height="16" Margin="10,0,0,0" Foreground="#6B7280"
+                                                  Data="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                                    </TextBox.InnerLeftContent>
+                                </TextBox>
+                                <ComboBox Name="cmbFilterKategori" Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="0">
+                                    <ComboBoxItem>Semua</ComboBoxItem>
+                                    <ComboBoxItem>Elektronik</ComboBoxItem>
+                                    <ComboBoxItem>Jaringan</ComboBoxItem>
+                                    <ComboBoxItem>Perkakas</ComboBoxItem>
+                                    <ComboBoxItem>Furnitur</ComboBoxItem>
+                                    <ComboBoxItem>Alat Tulis</ComboBoxItem>
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <DataGrid Name="dgBarang" x:DataType="local:Barang" IsReadOnly="True"
+                                          AutoGenerateColumns="False" SelectionMode="Single"
+                                          GridLinesVisibility="Horizontal" BorderBrush="#E5E7EB" BorderThickness="1">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Kode" Binding="{Binding KodeBarang}" Width="95" />
+                                        <DataGridTextColumn Header="Nama" Binding="{Binding NamaBarang}" Width="*" />
+                                        <DataGridTextColumn Header="Merek" Binding="{Binding Merek}" Width="90" />
+                                        <DataGridTextColumn Header="Kategori" Binding="{Binding Kategori}" Width="100" />
+                                        <DataGridTextColumn Header="Tanggal" Binding="{Binding TanggalTampil}" Width="115" />
+                                        <DataGridTemplateColumn Header="Kondisi" Width="90">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate x:DataType="local:Barang">
+                                                    <Border Classes="badge" Classes.baik="{Binding IsBaik}" Margin="8,0">
+                                                        <TextBlock Text="{Binding Kondisi}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Name="txtKosong" Text="Belum ada barang" FontSize="15" Foreground="#9CA3AF"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Margin="0,30,0,0" IsHitTestVisible="False" />
+                            </Grid>
+
+                            <TextBlock Grid.Row="2" Name="txtJumlah" Text="Menampilkan 0 dari 0 barang"
+                                       FontSize="12" Foreground="#6B7280" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Kartu form -->
+                    <Border Grid.Column="1" Classes="card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Input Barang" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,2" />
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <StackPanel>
+                                    <TextBlock Text="Kode" Classes="label" />
+                                    <TextBox Name="txtKode" PlaceholderText="BRG001" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Merek" Classes="label" />
+                                    <TextBox Name="txtMerek" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel>
+                                <TextBlock Text="Nama Barang" Classes="label" />
+                                <TextBox Name="txtNama" />
+                            </StackPanel>
+
+                            <StackPanel>
+                                <TextBlock Text="Kategori" Classes="label" />
+                                <ComboBox Name="cmbKategori" HorizontalAlignment="Stretch" PlaceholderText="Pilih kategori">
+                                    <ComboBoxItem>Elektronik</ComboBoxItem>
+                                    <ComboBoxItem>Jaringan</ComboBoxItem>
+                                    <ComboBoxItem>Perkakas</ComboBoxItem>
+                                    <ComboBoxItem>Furnitur</ComboBoxItem>
+                                    <ComboBoxItem>Alat Tulis</ComboBoxItem>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel>
+                                <TextBlock Text="Tanggal Masuk" Classes="label" />
+                                <CalendarDatePicker Name="dpTanggal" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+
+                            <StackPanel>
+                                <TextBlock Text="Kondisi" Classes="label" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <RadioButton Name="rbBaik" Classes="seg" GroupName="Kondisi" Content="Baik" />
+                                    <RadioButton Name="rbRusak" Grid.Column="1" Classes="seg" GroupName="Kondisi" Content="Rusak" />
+                                </Grid>
+                            </StackPanel>
+
+                            <Button Name="btnTambah" Classes="accent" Content="Tambah" Click="BtnTambah_Click"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <Button Name="btnReset" Content="Reset" Click="BtnReset_Click"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                <Button Name="btnHapus" Grid.Column="1" Classes="danger" Content="Hapus" Click="BtnHapus_Click"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
         </Grid>
+
+        <!-- Overlay dialog modal (diisi oleh Dialog.cs) -->
+        <Grid Name="overlayDialog" IsVisible="False" />
     </Grid>
 </Window>

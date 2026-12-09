@@ -12,6 +12,7 @@ public class Barang
     public DateTime TanggalMasuk { get; set; } = DateTime.Today;
     public string Kondisi { get; set; } = "";
 
-    // Properti bantu untuk kolom tanggal di DataGrid
+    // Properti bantu untuk tampilan di DataGrid (bukan atribut data)
+    public bool IsBaik => Kondisi == "Baik";
     public string TanggalTampil => TanggalMasuk.ToString("dd/MM/yyyy");
 }

@@ -13,7 +13,7 @@ namespace ScreenshotRunner;
 
 public class InventarisTests
 {
-    private const int Lebar = 1100, Tinggi = 650;
+    private const int Lebar = 1100, Tinggi = 720;
 
     // Folder keluaran: <proyek>/docs/images
     private static readonly string FolderGambar = Path.GetFullPath(
@@ -63,19 +63,30 @@ public class InventarisTests
 
     private static string Jumlah(Window w) => Cari<TextBlock>(w, "txtJumlah").Text!;
 
-    private static string Dialogaktif(out string pesan)
+    private static Grid Overlay(Window w) => Cari<Grid>(w, "overlayDialog");
+
+    private static T? Dlg<T>(Window w, string nama) where T : Control =>
+        Overlay(w).GetVisualDescendants().OfType<T>().FirstOrDefault(x => x.Name == nama);
+
+    // Membaca judul dialog yang sedang tampil dan mengembalikan pesannya
+    private static string Dialogaktif(Window w, out string pesan)
     {
-        var d = Dialog.Aktif;
-        Assert.NotNull(d);
-        var teks = d!.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
-        pesan = teks.Count > 1 ? teks[1] : "";
-        return teks[0];
+        Assert.True(Overlay(w).IsVisible, "Dialog tidak tampil");
+        pesan = Dlg<TextBlock>(w, "dlgPesan")!.Text!;
+        return Dlg<TextBlock>(w, "dlgJudul")!.Text!;
     }
 
-    private static void TutupDialog(string tombol)
+    private static void TutupDialog(Window w, string namaTombol)
     {
-        var b = Dialog.Aktif!.GetVisualDescendants().OfType<Button>().First(x => (string?)x.Content == tombol);
-        Klik(b);
+        Klik(Dlg<Button>(w, namaTombol)!);
+        Assert.False(Overlay(w).IsVisible);
+    }
+
+    private static void AssertStat(Window w, int total, int baik, int rusak)
+    {
+        Assert.Equal(total.ToString(), Cari<TextBlock>(w, "txtTotal").Text);
+        Assert.Equal(baik.ToString(), Cari<TextBlock>(w, "txtBaik").Text);
+        Assert.Equal(rusak.ToString(), Cari<TextBlock>(w, "txtRusak").Text);
     }
 
     private static SKBitmap Ambil(Window w)
@@ -104,29 +115,12 @@ public class InventarisTests
         Simpan(bmp, nama);
     }
 
-    /// <summary>Simpan jendela utama dengan dialog aktif ditempel di tengah (latar digelapkan).</summary>
-    private static void SimpanDenganDialog(Window w, string nama)
+    private static void CekDialog(Window w, string nama, string judulHarap, string pesanHarap)
     {
-        using var utama = Ambil(w);
-        using var dialog = Ambil(Dialog.Aktif!);
-        using var hasil = new SKBitmap(utama.Width, utama.Height);
-        using var canvas = new SKCanvas(hasil);
-        canvas.DrawBitmap(utama, 0, 0);
-        canvas.DrawRect(0, 0, utama.Width, utama.Height, new SKPaint { Color = new SKColor(0, 0, 0, 90) });
-        float x = (utama.Width - dialog.Width) / 2f, y = (utama.Height - dialog.Height) / 2f;
-        canvas.DrawRect(x - 1, y - 1, dialog.Width + 2, dialog.Height + 2,
-            new SKPaint { Color = new SKColor(120, 120, 120), Style = SKPaintStyle.Stroke });
-        canvas.DrawBitmap(dialog, x, y);
-        Simpan(hasil, nama);
-    }
-
-    private static string DialogBaru(Window w, string nama, string judulHarap, string pesanHarap)
-    {
-        var judul = Dialogaktif(out var pesan);
+        var judul = Dialogaktif(w, out var pesan);
         Assert.Equal(judulHarap, judul);
         Assert.Equal(pesanHarap, pesan);
-        SimpanDenganDialog(w, nama);
-        return pesan;
+        SimpanJendela(w, nama); // dialog ada di dalam jendela, cukup satu capture
     }
 
     // ---------- Skenario ----------
@@ -136,9 +130,12 @@ public class InventarisTests
     {
         var w = BukaJendela();
         Klik(Cari<Button>(w, "btnTambah"));
-        DialogBaru(w, "01-semua-kosong", "Validasi", "Kode barang tidak boleh kosong.");
-        TutupDialog("OK");
+        CekDialog(w, "01-semua-kosong", "Validasi", "Kode barang tidak boleh kosong.");
+        TutupDialog(w, "btnDlgOk");
         Assert.Equal("Menampilkan 0 dari 0 barang", Jumlah(w));
+        AssertStat(w, 0, 0, 0);
+        Assert.True(Cari<TextBlock>(w, "txtKosong").IsVisible);
+        Assert.Equal("Belum ada barang", Cari<TextBlock>(w, "txtKosong").Text);
         w.Close();
     }
 
@@ -148,8 +145,8 @@ public class InventarisTests
         var w = BukaJendela();
         Isi(w, kode: "BRG001");
         Klik(Cari<Button>(w, "btnTambah"));
-        DialogBaru(w, "02-nama-kosong", "Validasi", "Nama barang tidak boleh kosong.");
-        TutupDialog("OK");
+        CekDialog(w, "02-nama-kosong", "Validasi", "Nama barang tidak boleh kosong.");
+        TutupDialog(w, "btnDlgOk");
         w.Close();
     }
 
@@ -159,8 +156,8 @@ public class InventarisTests
         var w = BukaJendela();
         Isi(w, kode: "BRG001", nama: "Laptop Praktikum");
         Klik(Cari<Button>(w, "btnTambah"));
-        DialogBaru(w, "03-merek-kosong", "Validasi", "Merek tidak boleh kosong.");
-        TutupDialog("OK");
+        CekDialog(w, "03-merek-kosong", "Validasi", "Merek tidak boleh kosong.");
+        TutupDialog(w, "btnDlgOk");
         w.Close();
     }
 
@@ -170,8 +167,8 @@ public class InventarisTests
         var w = BukaJendela();
         Isi(w, kode: "BRG001", nama: "Laptop Praktikum", merek: "Lenovo");
         Klik(Cari<Button>(w, "btnTambah"));
-        DialogBaru(w, "04-kategori-kosong", "Validasi", "Kategori harus dipilih.");
-        TutupDialog("OK");
+        CekDialog(w, "04-kategori-kosong", "Validasi", "Kategori harus dipilih.");
+        TutupDialog(w, "btnDlgOk");
         w.Close();
     }
 
@@ -181,8 +178,8 @@ public class InventarisTests
         var w = BukaJendela();
         Isi(w, "BRG001", "Laptop Praktikum", "Lenovo", kategori: 0);
         Klik(Cari<Button>(w, "btnTambah"));
-        DialogBaru(w, "05-kondisi-kosong", "Validasi", "Kondisi harus dipilih.");
-        TutupDialog("OK");
+        CekDialog(w, "05-kondisi-kosong", "Validasi", "Kondisi harus dipilih.");
+        TutupDialog(w, "btnDlgOk");
         w.Close();
     }
 
@@ -191,7 +188,9 @@ public class InventarisTests
     {
         var w = BukaJendela();
         TambahData(w);
-        Assert.Null(Dialog.Aktif);
+        Assert.False(Overlay(w).IsVisible);
+        AssertStat(w, 3, 2, 1);
+        Assert.False(Cari<TextBlock>(w, "txtKosong").IsVisible);
         Assert.Equal("Menampilkan 3 dari 3 barang", Jumlah(w));
         Assert.Equal(3, Cari<DataGrid>(w, "dgBarang").ItemsSource!.Cast<object>().Count());
         Assert.Equal("", Cari<TextBox>(w, "txtKode").Text); // form direset
@@ -206,8 +205,8 @@ public class InventarisTests
         TambahData(w);
         Isi(w, " brg001 ", "Monitor", "Dell", 0, "Baik"); // beda huruf dan spasi
         Klik(Cari<Button>(w, "btnTambah"));
-        DialogBaru(w, "07-kode-duplikat", "Duplikat", "Kode barang \"brg001\" sudah terdaftar.");
-        TutupDialog("OK");
+        CekDialog(w, "07-kode-duplikat", "Duplikat", "Kode barang \"brg001\" sudah terdaftar.");
+        TutupDialog(w, "btnDlgOk");
         Assert.Equal("Menampilkan 3 dari 3 barang", Jumlah(w));
         w.Close();
     }
@@ -239,7 +238,37 @@ public class InventarisTests
         Cari<TextBox>(w, "txtCari").Text = "router";
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("Menampilkan 1 dari 3 barang", Jumlah(w));
+        AssertStat(w, 3, 2, 1); // statistik tidak terpengaruh filter
         SimpanJendela(w, "09-cari");
+        w.Close();
+    }
+
+    [AvaloniaFact]
+    public void S09b_FilterKategori()
+    {
+        var w = BukaJendela();
+        TambahData(w);
+        var filter = Cari<ComboBox>(w, "cmbFilterKategori");
+        Assert.Equal(6, filter.ItemCount); // Semua + 5 kategori
+        Assert.Equal(0, filter.SelectedIndex);
+
+        filter.SelectedIndex = 3; // Perkakas
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Menampilkan 1 dari 3 barang", Jumlah(w));
+        var tampil = Cari<DataGrid>(w, "dgBarang").ItemsSource!.Cast<Barang>().ToList();
+        Assert.Equal("BRG003", Assert.Single(tampil).KodeBarang);
+
+        // Gabungan dengan kata kunci: Perkakas + "router" tidak ada yang cocok
+        Cari<TextBox>(w, "txtCari").Text = "router";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Menampilkan 0 dari 3 barang", Jumlah(w));
+        Cari<TextBox>(w, "txtCari").Text = "";
+        Dispatcher.UIThread.RunJobs();
+
+        SimpanJendela(w, "09b-filter-kategori");
+        filter.SelectedIndex = 0;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Menampilkan 3 dari 3 barang", Jumlah(w));
         w.Close();
     }
 
@@ -251,25 +280,26 @@ public class InventarisTests
 
         // Tanpa baris terpilih: dialog informasi
         Klik(Cari<Button>(w, "btnHapus"));
-        Dialogaktif(out var pesanInfo);
+        Dialogaktif(w, out var pesanInfo);
         Assert.Equal("Pilih barang yang akan dihapus terlebih dahulu.", pesanInfo);
-        TutupDialog("OK");
+        TutupDialog(w, "btnDlgOk");
 
         // Pilih BRG002 lalu hapus: dialog konfirmasi
         var dg = Cari<DataGrid>(w, "dgBarang");
         dg.SelectedIndex = 1;
         Dispatcher.UIThread.RunJobs();
         Klik(Cari<Button>(w, "btnHapus"));
-        DialogBaru(w, "10a-konfirmasi-hapus", "Konfirmasi", "Hapus barang \"Router Lab\" (BRG002)?");
+        CekDialog(w, "10a-konfirmasi-hapus", "Konfirmasi", "Hapus barang \"Router Lab\" (BRG002)?");
 
         // Tidak: data tetap
-        TutupDialog("Tidak");
+        TutupDialog(w, "btnDlgTidak");
         Assert.Equal("Menampilkan 3 dari 3 barang", Jumlah(w));
 
         // Ya: data terhapus
         Klik(Cari<Button>(w, "btnHapus"));
-        TutupDialog("Ya");
+        TutupDialog(w, "btnDlgYa");
         Assert.Equal("Menampilkan 2 dari 2 barang", Jumlah(w));
+        AssertStat(w, 2, 1, 1);
         SimpanJendela(w, "10b-setelah-hapus");
         w.Close();
     }

@@ -8,6 +8,14 @@
 
 Aplikasi ini adalah program desktop untuk mencatat inventaris barang laboratorium. Tampilan ditulis dengan XAML, sedangkan logikanya ditulis dengan C#. Saya memakai Avalonia karena WPF hanya berjalan di Windows, sedangkan saya memakai Ubuntu.
 
+## Deskripsi Tampilan
+
+- Header bar berwarna teal gelap di bagian atas berisi judul "Inventaris Lab" dan subjudul.
+- Tiga kartu statistik di bawah header: Total Barang, Kondisi Baik, dan Kondisi Rusak. Angkanya diperbarui otomatis saat data berubah.
+- Tabel berada di kiri (sekitar 65% lebar). Di atasnya ada kotak pencarian dengan ikon dan filter kategori. Kolom Kondisi tampil sebagai badge hijau (Baik) atau merah (Rusak), baris berselang-seling warna, dan teks "Belum ada barang" muncul jika data kosong. Teks "Menampilkan X dari Y barang" ada di bawah tabel.
+- Form "Input Barang" berada di kanan dalam kartu putih. Kondisi dipilih dengan dua tombol bergaya segmented. Tombol Tambah berwarna aksen, Reset netral, dan Hapus berwarna merah.
+- Dialog berupa overlay modal di dalam jendela utama: latar digelapkan, kartu dialog di tengah dengan strip warna (merah untuk error validasi, kuning untuk konfirmasi hapus, biru untuk informasi).
+
 ## Deskripsi Data
 
 Satu barang memiliki enam atribut (kelas `Barang`).
@@ -27,9 +35,9 @@ Satu barang memiliki enam atribut (kelas `Barang`).
 2. Membuat proyek dengan `dotnet new avalonia.app` lalu menyesuaikan paket: Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Controls.DataGrid, dan Avalonia.Fonts.Inter.
 3. Menambahkan style DataGrid pada `App.axaml`.
 4. Membuat model `Barang.cs` dengan enam properti.
-5. Membuat `Dialog.cs`, yaitu dialog pesan dan konfirmasi buatan sendiri karena Avalonia tidak punya MessageBox.
-6. Mendesain `MainWindow.axaml` dengan Grid dua kolom: form di kiri, pencarian dan DataGrid di kanan.
-7. Menulis logika di `MainWindow.axaml.cs`: validasi, tambah, reset, hapus, pencarian, dan penghitung jumlah.
+5. Membuat `Dialog.cs`, yaitu dialog pesan dan konfirmasi buatan sendiri berupa overlay modal di dalam jendela, karena Avalonia tidak punya MessageBox.
+6. Mendesain `MainWindow.axaml`: header bar, kartu statistik, lalu Grid dua kolom dengan tabel di kiri dan form di kanan.
+7. Menulis logika di `MainWindow.axaml.cs`: validasi, tambah, reset, hapus, pencarian, filter kategori, kartu statistik, dan penghitung jumlah.
 8. Membuat proyek `tests/ScreenshotRunner` (xUnit dan Avalonia Headless) untuk menjalankan skenario dan mengambil screenshot otomatis.
 9. Menjalankan pengujian, memeriksa gambar, lalu menyusun laporan ini.
 
@@ -38,10 +46,10 @@ Satu barang memiliki enam atribut (kelas `Barang`).
 | Berkas | Kegunaan |
 |---|---|
 | `InventarisLab/Barang.cs` | Model data barang |
-| `InventarisLab/Dialog.cs` | Dialog pesan dan konfirmasi buatan sendiri |
+| `InventarisLab/Dialog.cs` | Dialog pesan dan konfirmasi buatan sendiri (overlay modal, `ShowMessage` dan `Confirm`) |
 | `InventarisLab/MainWindow.axaml` | Tata letak antarmuka |
 | `InventarisLab/MainWindow.axaml.cs` | Logika aplikasi (code-behind) |
-| `InventarisLab/App.axaml` | Tema Fluent dan style DataGrid |
+| `InventarisLab/App.axaml` | Tema Fluent dengan warna aksen kustom dan style DataGrid |
 | `InventarisLab/Program.cs` | Titik masuk aplikasi |
 | `tests/ScreenshotRunner/InventarisTests.cs` | Skenario uji, assert, dan pengambilan screenshot |
 | `tests/ScreenshotRunner/TestApp.cs` | Konfigurasi Avalonia Headless dengan render Skia |
@@ -54,12 +62,16 @@ Satu barang memiliki enam atribut (kelas `Barang`).
 | `txtKode`, `txtNama`, `txtMerek` | TextBox | Isian teks |
 | `cmbKategori` | ComboBox | Pilihan 5 kategori |
 | `dpTanggal` | CalendarDatePicker | Tanggal masuk, default hari ini |
-| `rbBaik`, `rbRusak` | RadioButton | Kondisi barang |
+| `rbBaik`, `rbRusak` | RadioButton | Kondisi barang, bergaya toggle/segmented |
 | `btnTambah` | Button | `BtnTambah_Click`: validasi, cek duplikat, tambah data |
 | `btnReset` | Button | `BtnReset_Click`: kosongkan form dan fokus ke kode |
 | `btnHapus` | Button | `BtnHapus_Click`: dialog info atau konfirmasi, lalu hapus |
-| `txtCari` | TextBox | `TxtCari_TextChanged`: pencarian langsung |
-| `dgBarang` | DataGrid | Menampilkan hasil filter |
+| `txtCari` | TextBox | `TxtCari_TextChanged`: pencarian langsung (kode, nama, merek) |
+| `cmbFilterKategori` | ComboBox | `SelectionChanged`: filter kategori ("Semua" dan 5 kategori), digabung dengan pencarian |
+| `txtTotal`, `txtBaik`, `txtRusak` | TextBlock | Kartu statistik, diperbarui oleh `UpdateJumlah` |
+| `txtKosong` | TextBlock | Teks "Belum ada barang" saat tabel kosong |
+| `overlayDialog` | Grid | Wadah overlay dialog, diisi oleh `Dialog.cs` |
+| `dgBarang` | DataGrid | Menampilkan hasil filter; kolom Kondisi berupa badge berwarna |
 | `txtJumlah` | TextBlock | "Menampilkan X dari Y barang" |
 
 ## Pengujian
@@ -116,9 +128,13 @@ Setelah Reset, semua isian kosong, tanggal kembali ke hari ini, dan kursor berad
 
 **Skenario 9: pencarian**
 
-Kata kunci "router" diketik. Hanya BRG002 yang tampil dan teks jumlah menjadi "Menampilkan 1 dari 3 barang".
+Kata kunci "router" diketik. Hanya BRG002 yang tampil dan teks jumlah menjadi "Menampilkan 1 dari 3 barang". Kartu statistik tidak berubah.
 
 ![Skenario 9: pencarian](docs/images/09-cari.png)
+
+Filter kategori "Perkakas" dipilih. Hanya BRG003 yang tampil, lengkap dengan badge Rusak, dan jumlah menjadi "Menampilkan 1 dari 3 barang".
+
+![Skenario 9b: filter kategori](docs/images/09b-filter-kategori.png)
 
 **Skenario 10a: konfirmasi hapus**
 
@@ -128,13 +144,13 @@ Baris BRG002 dipilih lalu Hapus ditekan. Dialog konfirmasi Ya/Tidak muncul.
 
 **Skenario 10b: setelah hapus**
 
-Setelah memilih Ya, BRG002 hilang dan jumlah menjadi 2. Jika belum ada baris dipilih, tombol Hapus hanya menampilkan dialog informasi.
+Setelah memilih Ya, BRG002 hilang, jumlah menjadi 2, dan kartu statistik menjadi 2, 1, 1. Jika belum ada baris dipilih, tombol Hapus hanya menampilkan dialog informasi.
 
 ![Skenario 10b: setelah hapus](docs/images/10b-setelah-hapus.png)
 
 ## Catatan
 
-- Dialog dibuat sendiri di `Dialog.cs` (turunan `Window`) karena Avalonia tidak menyediakan MessageBox. Tidak ada paket pihak ketiga yang dipakai. Terdapat hook kecil (`Dialog.HookUji` dan `Dialog.Aktif`) agar pengujian dapat membaca dialog. Hook bernilai null pada penggunaan normal sehingga perilaku aplikasi tidak berubah.
+- Dialog dibuat sendiri di `Dialog.cs` sebagai overlay di dalam `MainWindow` (Avalonia tidak menyediakan MessageBox). API-nya asinkron: `await Dialog.ShowMessage(...)` dan `await Dialog.Confirm(...)` yang mengembalikan `Task<bool>` lewat `TaskCompletionSource`. Tidak ada paket pihak ketiga. Karena dialog ada di dalam jendela, satu capture jendela sudah cukup untuk screenshot.
 - Versi: .NET SDK 10.0 (target `net10.0`). Avalonia 12.2.1 untuk semua paket, kecuali Avalonia.Controls.DataGrid 12.1.2 karena itu versi stabil terbaru yang tersedia (bergantung pada Avalonia 12.1.0 atau lebih baru).
 - Cara menjalankan aplikasi:
 

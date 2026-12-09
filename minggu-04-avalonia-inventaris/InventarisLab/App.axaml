@@ -3,7 +3,12 @@
              x:Class="InventarisLab.App"
              RequestedThemeVariant="Light">
     <Application.Styles>
-        <FluentTheme />
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <!-- Warna aksen kustom (teal gelap) -->
+                <ColorPaletteResources x:Key="Light" Accent="#0F766E" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
         <!-- Style bawaan DataGrid -->
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
     </Application.Styles>

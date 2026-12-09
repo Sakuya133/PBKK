@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 
 namespace InventarisLab;
 
@@ -15,6 +16,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         dpTanggal.SelectedDate = DateTime.Today;
+        // Dipasang setelah InitializeComponent agar semua kontrol sudah siap
+        // Baris selang-seling (zebra)
+        dgBarang.LoadingRow += (_, e) =>
+            e.Row.Background = e.Row.Index % 2 == 1 ? Brush.Parse("#F3F4F6") : Brushes.White;
+        cmbFilterKategori.SelectionChanged += (_, _) => TerapkanFilter();
         TerapkanFilter();
     }
 
@@ -27,34 +33,34 @@ public partial class MainWindow : Window
         // Validasi berurutan: kode, nama, merek, kategori, kondisi
         if (kode == "")
         {
-            await Dialog.TampilkanPesan(this, "Validasi", "Kode barang tidak boleh kosong.");
+            await Dialog.ShowMessage(this, "Validasi", "Kode barang tidak boleh kosong.");
             return;
         }
         if (nama == "")
         {
-            await Dialog.TampilkanPesan(this, "Validasi", "Nama barang tidak boleh kosong.");
+            await Dialog.ShowMessage(this, "Validasi", "Nama barang tidak boleh kosong.");
             return;
         }
         if (merek == "")
         {
-            await Dialog.TampilkanPesan(this, "Validasi", "Merek tidak boleh kosong.");
+            await Dialog.ShowMessage(this, "Validasi", "Merek tidak boleh kosong.");
             return;
         }
         if (cmbKategori.SelectedItem is not ComboBoxItem item)
         {
-            await Dialog.TampilkanPesan(this, "Validasi", "Kategori harus dipilih.");
+            await Dialog.ShowMessage(this, "Validasi", "Kategori harus dipilih.");
             return;
         }
         if (rbBaik.IsChecked != true && rbRusak.IsChecked != true)
         {
-            await Dialog.TampilkanPesan(this, "Validasi", "Kondisi harus dipilih.");
+            await Dialog.ShowMessage(this, "Validasi", "Kondisi harus dipilih.");
             return;
         }
 
         // Cek kode duplikat (tanpa memperhatikan huruf besar/kecil)
         if (_semuaBarang.Any(b => string.Equals(b.KodeBarang, kode, StringComparison.OrdinalIgnoreCase)))
         {
-            await Dialog.TampilkanPesan(this, "Duplikat", $"Kode barang \"{kode}\" sudah terdaftar.");
+            await Dialog.ShowMessage(this, "Duplikat", $"Kode barang \"{kode}\" sudah terdaftar.");
             return;
         }
 
@@ -78,11 +84,11 @@ public partial class MainWindow : Window
     {
         if (dgBarang.SelectedItem is not Barang dipilih)
         {
-            await Dialog.TampilkanPesan(this, "Informasi", "Pilih barang yang akan dihapus terlebih dahulu.");
+            await Dialog.ShowMessage(this, "Informasi", "Pilih barang yang akan dihapus terlebih dahulu.", JenisDialog.Info);
             return;
         }
 
-        var ya = await Dialog.TampilkanKonfirmasi(this, "Konfirmasi",
+        var ya = await Dialog.Confirm(this, "Konfirmasi",
             $"Hapus barang \"{dipilih.NamaBarang}\" ({dipilih.KodeBarang})?");
         if (!ya) return;
 
@@ -105,20 +111,33 @@ public partial class MainWindow : Window
         txtKode.Focus();
     }
 
-    // Menampilkan data yang cocok dengan kata kunci (kode/nama/merek)
+    // Menampilkan data yang cocok dengan kata kunci (kode/nama/merek) dan filter kategori
     private void TerapkanFilter()
     {
         var kunci = (txtCari.Text ?? "").Trim();
+        var kategori = cmbFilterKategori.SelectedIndex > 0
+            ? (cmbFilterKategori.SelectedItem as ComboBoxItem)?.Content?.ToString()
+            : null;
+
         var hasil = _semuaBarang.Where(b =>
-            kunci == "" ||
-            b.KodeBarang.Contains(kunci, StringComparison.OrdinalIgnoreCase) ||
-            b.NamaBarang.Contains(kunci, StringComparison.OrdinalIgnoreCase) ||
-            b.Merek.Contains(kunci, StringComparison.OrdinalIgnoreCase)).ToList();
+            (kategori == null || b.Kategori == kategori) &&
+            (kunci == "" ||
+             b.KodeBarang.Contains(kunci, StringComparison.OrdinalIgnoreCase) ||
+             b.NamaBarang.Contains(kunci, StringComparison.OrdinalIgnoreCase) ||
+             b.Merek.Contains(kunci, StringComparison.OrdinalIgnoreCase))).ToList();
 
         dgBarang.ItemsSource = hasil;
+        txtKosong.IsVisible = hasil.Count == 0;
+        txtKosong.Text = _semuaBarang.Count == 0 ? "Belum ada barang" : "Tidak ada barang yang cocok";
         UpdateJumlah(hasil.Count);
     }
 
-    private void UpdateJumlah(int tampil) =>
+    // Memperbarui teks jumlah dan kartu statistik
+    private void UpdateJumlah(int tampil)
+    {
         txtJumlah.Text = $"Menampilkan {tampil} dari {_semuaBarang.Count} barang";
+        txtTotal.Text = _semuaBarang.Count.ToString();
+        txtBaik.Text = _semuaBarang.Count(b => b.IsBaik).ToString();
+        txtRusak.Text = _semuaBarang.Count(b => !b.IsBaik).ToString();
+    }
 }

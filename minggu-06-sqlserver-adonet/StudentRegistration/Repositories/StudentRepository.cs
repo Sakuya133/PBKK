@@ -10,10 +10,10 @@ namespace StudentRegistration.Repositories;
 /// <summary>Akses data mahasiswa dan program studi dengan ADO.NET.</summary>
 public class StudentRepository
 {
-    private const string SelectStudent = @"SELECT s.StudentId, s.NIM, s.FullName, p.ProgramName,
-            s.DateOfBirth, s.PhoneNumber, s.Address, s.CreatedAt
+    private const string SelectStudent = @"SELECT s.StudentId, s.NIM, s.Name, s.ProgramId, p.ProgramName,
+            s.BirthDate, s.Address, s.PhoneNumber, s.CreatedAt, s.UpdatedAt
         FROM Students s
-        INNER JOIN Programs p ON p.ProgramId = s.ProgramId";
+        INNER JOIN Programs p ON s.ProgramId = p.ProgramId";
 
     private readonly string _connectionString;
 
@@ -33,9 +33,10 @@ public class StudentRepository
         using var reader = cmd.ExecuteReader();
         // GetOrdinal: ambil indeks kolom berdasarkan nama
         int iId = reader.GetOrdinal("StudentId"), iNim = reader.GetOrdinal("NIM"),
-            iNama = reader.GetOrdinal("FullName"), iProdi = reader.GetOrdinal("ProgramName"),
-            iLahir = reader.GetOrdinal("DateOfBirth"), iTelp = reader.GetOrdinal("PhoneNumber"),
-            iAlamat = reader.GetOrdinal("Address"), iBuat = reader.GetOrdinal("CreatedAt");
+            iNama = reader.GetOrdinal("Name"), iProgId = reader.GetOrdinal("ProgramId"),
+            iProdi = reader.GetOrdinal("ProgramName"), iLahir = reader.GetOrdinal("BirthDate"),
+            iAlamat = reader.GetOrdinal("Address"), iTelp = reader.GetOrdinal("PhoneNumber"),
+            iBuat = reader.GetOrdinal("CreatedAt"), iUbah = reader.GetOrdinal("UpdatedAt");
 
         while (reader.Read())
         {
@@ -43,13 +44,15 @@ public class StudentRepository
             {
                 StudentId = reader.GetInt32(iId),
                 NIM = reader.GetString(iNim),
-                FullName = reader.GetString(iNama),
+                Name = reader.GetString(iNama),
+                ProgramId = reader.GetInt32(iProgId),
                 ProgramName = reader.GetString(iProdi),
-                DateOfBirth = reader.GetDateTime(iLahir),
                 // Kolom yang boleh NULL dicek dengan IsDBNull
-                PhoneNumber = reader.IsDBNull(iTelp) ? null : reader.GetString(iTelp),
+                BirthDate = reader.IsDBNull(iLahir) ? null : reader.GetDateTime(iLahir),
                 Address = reader.IsDBNull(iAlamat) ? null : reader.GetString(iAlamat),
-                CreatedAt = reader.GetDateTime(iBuat)
+                PhoneNumber = reader.IsDBNull(iTelp) ? null : reader.GetString(iTelp),
+                CreatedAt = reader.GetDateTime(iBuat),
+                UpdatedAt = reader.IsDBNull(iUbah) ? null : reader.GetDateTime(iUbah)
             });
         }
         return hasil;
@@ -69,7 +72,7 @@ public class StudentRepository
         var hasil = new List<ProgramModel>();
         using var conn = new SqlConnection(_connectionString);
         conn.Open();
-        using var cmd = new SqlCommand("SELECT ProgramId, ProgramCode, ProgramName FROM Programs ORDER BY ProgramName", conn);
+        using var cmd = new SqlCommand("SELECT ProgramId, ProgramCode, ProgramName, IsActive FROM Programs ORDER BY ProgramName", conn);
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
@@ -77,7 +80,8 @@ public class StudentRepository
             {
                 ProgramId = reader.GetInt32(reader.GetOrdinal("ProgramId")),
                 ProgramCode = reader.GetString(reader.GetOrdinal("ProgramCode")),
-                ProgramName = reader.GetString(reader.GetOrdinal("ProgramName"))
+                ProgramName = reader.GetString(reader.GetOrdinal("ProgramName")),
+                IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))
             });
         }
         return hasil;
@@ -88,8 +92,8 @@ public class StudentRepository
     {
         const string sql = @"SELECT p.ProgramCode, p.ProgramName, COUNT(s.StudentId) AS StudentCount
             FROM Programs p
-            LEFT JOIN Students s ON s.ProgramId = p.ProgramId
-            GROUP BY p.ProgramCode, p.ProgramName
+            LEFT JOIN Students s ON p.ProgramId = s.ProgramId
+            GROUP BY p.ProgramId, p.ProgramCode, p.ProgramName
             ORDER BY StudentCount DESC, p.ProgramName";
         var hasil = new List<ProgramSummary>();
         using var conn = new SqlConnection(_connectionString);

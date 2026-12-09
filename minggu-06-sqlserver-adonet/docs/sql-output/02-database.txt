@@ -9,6 +9,7 @@ msdb
 StudentDB
 StudentDB_Test
 StudentRegistrationDB
+StudentRegistrationDB_Test
 tempdb
 
-(7 rows affected)
+(8 rows affected)

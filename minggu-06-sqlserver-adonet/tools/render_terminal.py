@@ -14,7 +14,7 @@ FONT_PATHS = [
     "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
 ]
 UKURAN = 15
-LEBAR_MAKS_KARAKTER = 150
+LEBAR_MAKS_KARAKTER = 200
 PAD = 18
 BG = (24, 28, 36)
 WARNA_PERINTAH = (126, 231, 135)   # hijau

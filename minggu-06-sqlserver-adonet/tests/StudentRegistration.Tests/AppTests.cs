@@ -113,8 +113,9 @@ public class AppTests
         Assert.Equal("Total Mahasiswa: 8", Teks(w, "txtTotal"));
         Assert.Equal("Menampilkan 8 baris", Teks(w, "txtTampil"));
         Assert.Equal("Teknik Informatika", data[0].ProgramName); // hasil JOIN
-        Assert.Equal("12/03/2004", data[0].DateOfBirthText);
-        Assert.Equal("-", data.Single(s => s.NIM == "20231004").PhoneText); // kolom NULL
+        Assert.Equal("12/03/2003", data[0].BirthDateText);
+        Assert.Equal("-", data.Single(s => s.NIM == "20231008").PhoneText); // kolom NULL
+        Assert.Equal("Ahmad Rizki", data[0].Name);
         Assert.Contains("Terhubung ke localhost,1433", Teks(w, "txtStatus"));
         Assert.Contains("8 baris dimuat", Teks(w, "txtStatus"));
         Assert.Contains("14:30:15", Teks(w, "txtStatus"));
@@ -149,8 +150,8 @@ public class AppTests
     public void App03_Refresh()
     {
         var w = Mulai();
-        TestDb.Eksekusi(@"INSERT INTO Students (NIM, FullName, ProgramId, DateOfBirth, PhoneNumber, Address)
-            SELECT '20231009', 'Komang Ayu Pratiwi', ProgramId, '2004-02-21', '081234560009', 'Jl. Seruni No. 4, Bangli'
+        TestDb.Eksekusi(@"INSERT INTO Students (NIM, Name, ProgramId, BirthDate, Address, PhoneNumber)
+            SELECT '20231009', 'Komang Ayu Pratiwi', ProgramId, '2004-02-21', 'Jl. Seruni No. 4, Bangli', '081234560009'
             FROM Programs WHERE ProgramCode = 'TE'");
 
         // Sebelum Refresh, tampilan belum berubah
@@ -159,7 +160,7 @@ public class AppTests
 
         var data = Isi<Student>(Cari<DataGrid>(w, "dgStudents"));
         Assert.Equal(9, data.Count);
-        Assert.Contains(data, s => s.FullName == "Komang Ayu Pratiwi");
+        Assert.Contains(data, s => s.Name == "Komang Ayu Pratiwi");
         Assert.Equal("Total Mahasiswa: 9", Teks(w, "txtTotal"));
         Foto(w, "app-03-refresh");
         w.Close();
@@ -174,11 +175,11 @@ public class AppTests
         Assert.Equal(5, panel.Children.Count);
 
         double Lebar(string kode) => panel.GetVisualDescendants().OfType<Border>().First(b => b.Name == "bar" + kode).Width;
-        Assert.Equal(560, Lebar("TI"), 3);
-        Assert.Equal(560, Lebar("SI"), 3);
-        Assert.Equal(560.0 * 2 / 3, Lebar("TE"), 3); // 2 dari maksimum 3
-        Assert.Equal(4, Lebar("TS"));                 // prodi tanpa mahasiswa
-        Assert.Equal(4, Lebar("MJ"));
+        Assert.Equal(560, Lebar("TI"), 3);              // 3 mahasiswa = maksimum
+        Assert.Equal(560.0 * 2 / 3, Lebar("SI"), 3);    // 2 dari maksimum 3
+        Assert.Equal(560.0 * 2 / 3, Lebar("TE"), 3);
+        Assert.Equal(560.0 / 3, Lebar("MNJ"), 3);       // 1 dari maksimum 3
+        Assert.Equal(4, Lebar("DKV"));                  // prodi tanpa mahasiswa
         Foto(w, "app-04-program-studi");
         w.Close();
     }

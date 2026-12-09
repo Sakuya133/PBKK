@@ -27,16 +27,19 @@ Enrollments|EnrolledAt|datetime2|NO
 Programs|ProgramId|int|NO
 Programs|ProgramCode|varchar|NO
 Programs|ProgramName|varchar|NO
+Programs|IsActive|bit|NO
+Programs|CreatedAt|datetime2|NO
 Students|StudentId|int|NO
 Students|NIM|varchar|NO
-Students|FullName|varchar|NO
+Students|Name|varchar|NO
 Students|ProgramId|int|NO
-Students|DateOfBirth|date|NO
-Students|PhoneNumber|varchar|YES
+Students|BirthDate|date|YES
 Students|Address|varchar|YES
+Students|PhoneNumber|varchar|YES
 Students|CreatedAt|datetime2|NO
+Students|UpdatedAt|datetime2|YES
 
-(23 rows affected)
+(26 rows affected)
 NamaFK|TabelAnak|TabelInduk
 ------|---------|----------
 FK_Courses_Programs|Courses|Programs

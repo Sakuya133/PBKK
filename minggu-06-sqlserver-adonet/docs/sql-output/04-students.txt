@@ -1,15 +1,15 @@
 $ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
-> SELECT StudentId, NIM, FullName, ProgramId, DateOfBirth, PhoneNumber FROM Students;
+> SELECT StudentId, NIM, Name, ProgramId, BirthDate, PhoneNumber FROM Students;
 
-StudentId|NIM|FullName|ProgramId|DateOfBirth|PhoneNumber
----------|---|--------|---------|-----------|-----------
-1|20231001|Ahmad Fauzi|1|2004-03-12|081234560001
-2|20231002|Siti Nurhaliza|2|2004-07-25|081234560002
-3|20231003|Budi Santoso|3|2003-11-02|081234560003
-4|20231004|Putu Ayu Lestari|1|2004-01-19|NULL
-5|20231005|Dewi Kartika Sari|2|2004-05-30|081234560005
-6|20231006|Rizky Pratama|1|2004-09-08|081234560006
-7|20231007|Maria Gabriella|2|2004-12-14|081234560007
-8|20231008|Made Wirawan|3|2003-08-27|081234560008
+StudentId|NIM|Name|ProgramId|BirthDate|PhoneNumber
+---------|---|----|---------|---------|-----------
+1|20231001|Ahmad Rizki|1|2003-03-12|081234567890
+2|20231002|Siti Aisyah|2|2004-07-21|082233445566
+3|20231003|Budi Santoso|1|2003-11-05|081355667788
+4|20231004|Citra Lestari|3|2004-01-18|089900112233
+5|20231005|Dimas Prayoga|4|2003-09-27|081288776655
+6|20231006|Eka Putra Wijaya|1|2004-05-09|085711223344
+7|20231007|Fitri Handayani|2|2003-12-30|087855667700
+8|20231008|Gilang Ramadhan|4|2004-02-14|NULL
 
 (8 rows affected)

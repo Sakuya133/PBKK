@@ -1,0 +1,21 @@
+$ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
+> BEGIN TRY
+>     INSERT Students (NIM, Name, ProgramId) VALUES ('20231099', 'Test Student', 99);
+> END TRY
+> BEGIN CATCH
+>     PRINT 'Uji FK     (ProgramId = 99)      -> ERROR ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) + ': ' + ERROR_MESSAGE();
+> END CATCH;
+> 
+> BEGIN TRY
+>     INSERT Students (NIM, Name, ProgramId) VALUES ('20231001', 'Mahasiswa Duplikat', 1);
+> END TRY
+> BEGIN CATCH
+>     PRINT 'Uji UNIQUE (NIM 20231001 ganda)  -> ERROR ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) + ': ' + ERROR_MESSAGE();
+> END CATCH;
+
+
+(0 rows affected)
+Uji FK     (ProgramId = 99)      -> ERROR 547: The INSERT statement conflicted with the FOREIGN KEY constraint "FK_Students_Programs". The conflict occurred in database "StudentRegistrationDB", table "dbo.Programs", column 'ProgramId'.
+
+(0 rows affected)
+Uji UNIQUE (NIM 20231001 ganda)  -> ERROR 2627: Violation of UNIQUE KEY constraint 'UQ_Students_NIM'. Cannot insert duplicate key in object 'dbo.Students'. The duplicate key value is (20231001).

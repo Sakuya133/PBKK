@@ -15,7 +15,7 @@ mkdir -p "$OUT_DIR" "$IMG_DIR"
 set -a; . ./.env; set +a
 
 # Daftar bukti diambil dari penanda -- [[BUKTI NN-nama]] ... -- [[/BUKTI]]
-for nama in $(grep -oP '(?<=\[\[BUKTI )[0-9]{2}-[a-z0-9-]+(?=\]\])' "$SQL_FILE"); do
+for nama in $(grep -oP '(?<=\[\[BUKTI )[0-9]{2}[a-z]?-[a-z0-9-]+(?=\]\])' "$SQL_FILE"); do
     # Ambil isi blok query
     query=$(awk -v n="$nama" '
         $0 ~ "\\[\\[BUKTI " n "\\]\\]" {on=1; next}

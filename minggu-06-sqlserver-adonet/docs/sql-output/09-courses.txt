@@ -14,6 +14,6 @@ IF201|Pemrograman Berorientasi Objek|4|TI
 IS101|Pengantar Sistem Informasi|3|SI
 IS102|Analisis dan Perancangan Sistem|3|SI
 IS201|Manajemen Proyek TI|2|SI
-TS101|Statika|3|TS
+MN101|Pengantar Manajemen|3|MNJ
 
 (9 rows affected)

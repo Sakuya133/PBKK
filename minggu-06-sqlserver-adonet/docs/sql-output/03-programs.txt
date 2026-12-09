@@ -1,12 +1,12 @@
 $ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
 > SELECT * FROM Programs;
 
-ProgramId|ProgramCode|ProgramName
----------|-----------|-----------
-1|TI|Teknik Informatika
-2|SI|Sistem Informasi
-3|TE|Teknik Elektro
-4|TS|Teknik Sipil
-5|MJ|Manajemen
+ProgramId|ProgramCode|ProgramName|IsActive|CreatedAt
+---------|-----------|-----------|--------|---------
+1|TI|Teknik Informatika|1|2026-12-09 10:57:07.0928552
+2|SI|Sistem Informasi|1|2026-12-09 10:57:07.0928552
+3|MNJ|Manajemen|1|2026-12-09 10:57:07.0928552
+4|TE|Teknik Elektro|1|2026-12-09 10:57:07.0928552
+5|DKV|Desain Komunikasi Visual|1|2026-12-09 10:57:07.0928552
 
 (5 rows affected)

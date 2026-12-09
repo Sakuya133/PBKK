@@ -2,13 +2,13 @@
 
 - Nama: Ida Bagus Gde Dimas Sutha Maha
 - NRP: 5025241218
-- Kelas: PBKK <ISI>
+- Kelas: PBKK <ISI_KELAS_SAYA>
 
 ## Latar Belakang dan Tujuan
 
 Hands-On Lab 1 membuat database SQL Server `StudentRegistrationDB` berisi tabel, constraint, data awal, dan query. Hands-On Lab 2 membuat aplikasi desktop yang membaca database itu dengan ADO.NET dan menampilkannya di DataGrid.
 
-Kedua lab saya terapkan pada studi kasus Student Management. Selain tabel Programs dan Students dari modul, saya menambah tabel Courses (mata kuliah) dan Enrollments (KRS) sehingga ada relasi many-to-many antara mahasiswa dan mata kuliah. Aplikasinya menampilkan data mahasiswa, ringkasan per program studi, dan KRS lengkap dengan total SKS dan IPK.
+Kedua lab saya terapkan pada studi kasus Student Management. Tabel Programs dan Students mengikuti modul. Saya menambah tabel Courses (mata kuliah) dan Enrollments (KRS) sehingga ada relasi many-to-many antara mahasiswa dan mata kuliah. Aplikasinya menampilkan data mahasiswa, ringkasan per program studi, dan KRS lengkap dengan total SKS dan IPK.
 
 ## Gambaran Arsitektur
 
@@ -65,7 +65,7 @@ Menjalankan script database (aman diulang):
 docker exec -i studentreg-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -b -i /dev/stdin < db/db_student_registration.sql
 ```
 
-Jika port 1433 sudah dipakai container SQL Server lain (misalnya dari Minggu 5), container itu boleh dipakai. Ganti nama container dengan variabel `SQL_CONTAINER=studentdb-sql` pada perintah di atas dan pada `tools/run_sql_evidence.sh`. Database tetap `StudentRegistrationDB` sehingga tidak bercampur dengan database Minggu 5.
+Catatan: jika container Minggu 5 sedang berjalan di port 1433, pakai container itu (ganti `studentreg-sql` dengan `studentdb-sql` pada perintah di atas, dan jalankan `SQL_CONTAINER=studentdb-sql bash tools/run_sql_evidence.sh`), atau hentikan dulu dengan `docker stop studentdb-sql` sebelum `docker compose up -d`. Database tetap `StudentRegistrationDB` sehingga tidak bercampur dengan database Minggu 5.
 
 ## Perancangan Database
 
@@ -79,16 +79,19 @@ erDiagram
         int ProgramId PK
         varchar ProgramCode UK
         varchar ProgramName
+        bit IsActive
+        datetime2 CreatedAt
     }
     STUDENTS {
         int StudentId PK
         varchar NIM UK
-        varchar FullName
+        varchar Name
         int ProgramId FK
-        date DateOfBirth
-        varchar PhoneNumber
+        date BirthDate
         varchar Address
+        varchar PhoneNumber
         datetime2 CreatedAt
+        datetime2 UpdatedAt
     }
     COURSES {
         int CourseId PK
@@ -112,21 +115,22 @@ erDiagram
 
 | Tabel | Fungsi | Asal |
 |---|---|---|
-| Programs | Daftar program studi | Modul |
-| Students | Data mahasiswa | Modul |
+| Programs | Daftar program studi (ada kolom `IsActive`) | Modul |
+| Students | Data mahasiswa (`Name`, `BirthDate`, `Address`, `PhoneNumber`, `UpdatedAt`) | Modul |
 | Courses | Mata kuliah milik program studi | Tambahan studi kasus |
 | Enrollments | KRS (penghubung mahasiswa dan mata kuliah) | Tambahan studi kasus |
 
 | Jenis | Nama constraint | Keterangan |
 |---|---|---|
-| PRIMARY KEY | `PK_Programs`, `PK_Students`, `PK_Courses`, `PK_Enrollments` | Kolom Id, bertipe `IDENTITY(1,1)` |
+| PRIMARY KEY (`IDENTITY(1,1)`) | `PK_Programs`, `PK_Students`, `PK_Courses`, `PK_Enrollments` | Kolom Id, nomor otomatis |
 | UNIQUE | `UQ_Programs_ProgramCode`, `UQ_Students_NIM`, `UQ_Courses_CourseCode` | Kode dan NIM tidak boleh kembar |
 | UNIQUE | `UQ_Enrollments_Student_Course_Term` | Mencegah KRS ganda |
 | FOREIGN KEY | `FK_Students_Programs`, `FK_Courses_Programs`, `FK_Enrollments_Students`, `FK_Enrollments_Courses` | Menjaga referensi tetap valid |
-| CHECK | `CK_Students_NIM_Numeric` | NIM hanya angka (`NIM NOT LIKE '%[^0-9]%'`) |
+| CHECK (tambahan, bukan dari modul) | `CK_Students_NIM_Numeric` | NIM hanya angka (`NIM NOT LIKE '%[^0-9]%'`); dipasang terpisah dengan `ALTER TABLE ... ADD CONSTRAINT` |
 | CHECK | `CK_Courses_Credits` | SKS antara 1 dan 6 |
 | CHECK | `CK_Enrollments_Grade` | Nilai hanya A, AB, B, BC, C, D, E |
-| DEFAULT | `DF_Students_CreatedAt`, `DF_Courses_CreatedAt`, `DF_Enrollments_EnrolledAt` | `SYSDATETIME()` |
+| DEFAULT | `DF_Programs_IsActive` | `IsActive = 1` |
+| DEFAULT | `DF_Programs_CreatedAt`, `DF_Students_CreatedAt`, `DF_Courses_CreatedAt`, `DF_Enrollments_EnrolledAt` | `SYSDATETIME()` |
 
 Contoh definisi tabel Enrollments:
 
@@ -149,22 +153,23 @@ CREATE TABLE dbo.Enrollments (
 
 ## Implementasi Database
 
-Seluruh pekerjaan Lab 1 ada dalam satu file, `db/db_student_registration.sql`. Script ini idempoten: view dan tabel lama dihapus dengan urutan yang menghormati foreign key, lalu semuanya dibuat ulang. Urutan isinya:
+Seluruh pekerjaan Lab 1 ada dalam satu file, `db/db_student_registration.sql`. Struktur Programs dan Students mengikuti modul. Courses, Enrollments, tiga view, dan constraint `CK_Students_NIM_Numeric` adalah tambahan studi kasus. Script ini idempoten: view dan tabel lama dihapus dengan urutan yang menghormati foreign key, lalu semuanya dibuat ulang. Urutan isinya:
 
-1. Membuat database `StudentRegistrationDB` jika belum ada, `USE`, dan `SELECT DB_NAME()`.
+1. Membuat database `StudentRegistrationDB` jika belum ada, lalu `USE`.
 2. Menghapus view dan tabel lama (Enrollments, Courses, Students, Programs).
-3. Membuat tabel Programs, Students, Courses, dan Enrollments beserta constraint bernama.
-4. Seed: 5 program studi, 5 mahasiswa, 3 mahasiswa Mini Assignment (TI, SI, TE), 9 mata kuliah, dan 22 data KRS.
-5. Membuat view `vw_StudentDetail`, `vw_EnrollmentDetail`, dan `vw_StudentGpa` (IPK).
-6. Query modul: SELECT, JOIN, Challenge 1 sampai 4, dan query Mini Assignment.
-7. Query tambahan: total SKS per term dan IPK.
-8. Uji constraint: enam blok `TRY/CATCH` yang mencetak nomor dan pesan error.
+3. Membuat Programs dan Students sesuai modul, lalu constraint tambahan `CK_Students_NIM_Numeric`.
+4. Membuat tabel tambahan Courses dan Enrollments.
+5. Seed: 5 program studi, 5 mahasiswa modul, 3 mahasiswa Mini Assignment (TI, SI, TE), 9 mata kuliah, dan 22 data KRS.
+6. Membuat view `vw_StudentDetail`, `vw_EnrollmentDetail`, dan `vw_StudentGpa` (IPK).
+7. Query modul: JOIN, uji FK dan UNIQUE, Challenge 1 sampai 4, dan Mini Assignment.
+8. Query tambahan: mata kuliah, KRS, total SKS, dan IPK.
+9. Uji constraint tambahan dan struktur tabel.
 
 Bukti di bawah adalah output asli `sqlcmd` yang dirender menjadi gambar oleh `tools/run_sql_evidence.sh` dan `tools/render_terminal.py`. Teks mentahnya ada di `docs/sql-output/`.
 
 **sql-01-version-koneksi**
 
-Koneksi ke SQL Server 2022 (Developer Edition di Linux) berhasil. `SELECT @@VERSION` menampilkan versi, dan login yang dipakai adalah `sa`.
+Koneksi ke SQL Server 2022 berhasil. `SELECT @@VERSION` menampilkan versi, dan login yang dipakai adalah `sa`.
 
 ![sql-01-version-koneksi](docs/images/sql-01-version-koneksi.png)
 
@@ -176,63 +181,87 @@ Koneksi ke SQL Server 2022 (Developer Edition di Linux) berhasil. `SELECT @@VERS
 
 **sql-03-programs**
 
-Tabel Programs berisi 5 program studi hasil seed.
+Tabel Programs berisi 5 program studi: TI, SI, MNJ, TE, dan DKV.
 
 ![sql-03-programs](docs/images/sql-03-programs.png)
 
 **sql-04-students**
 
-Tabel Students berisi 8 mahasiswa: 5 data awal dan 3 data Mini Assignment (NIM 20231006 sampai 20231008).
+Tabel Students berisi 8 mahasiswa: 5 data modul dan 3 data Mini Assignment (NIM 20231006 sampai 20231008).
 
 ![sql-04-students](docs/images/sql-04-students.png)
 
 **sql-05-join**
 
-JOIN antara Students dan Programs menampilkan nama program studi tiap mahasiswa.
+Query JOIN modul menampilkan kode dan nama program studi tiap mahasiswa.
 
 ![sql-05-join](docs/images/sql-05-join.png)
 
-**sql-06-mini-assignment**
+**sql-06-uji-fk-unique**
 
-Tiga mahasiswa baru (TI, SI, TE) ditampilkan dengan `ORDER BY FullName`.
+Uji FK (`ProgramId = 99`, error 547) dan uji UNIQUE (NIM `20231001` ganda, error 2627) keduanya ditolak SQL Server.
 
-![sql-06-mini-assignment](docs/images/sql-06-mini-assignment.png)
+![sql-06-uji-fk-unique](docs/images/sql-06-uji-fk-unique.png)
 
-**sql-07-count-groupby**
+**sql-07a-challenge-1**
 
-`COUNT(*)` memberi total 8 mahasiswa. `GROUP BY` dengan `LEFT JOIN` menampilkan jumlah per program studi, termasuk prodi yang belum punya mahasiswa.
+Challenge 1: `SELECT * FROM Students` menampilkan semua kolom dan 8 baris.
 
-![sql-07-count-groupby](docs/images/sql-07-count-groupby.png)
+![sql-07a-challenge-1](docs/images/sql-07a-challenge-1.png)
 
-**sql-08-courses**
+**sql-07b-challenge-2**
 
-Sembilan mata kuliah beserta SKS dan kode program studi pemiliknya.
+Challenge 2: mahasiswa Teknik Informatika (kode `TI`) dengan `WHERE`.
 
-![sql-08-courses](docs/images/sql-08-courses.png)
+![sql-07b-challenge-2](docs/images/sql-07b-challenge-2.png)
 
-**sql-09-enrollment-detail**
+**sql-07c-challenge-3**
+
+Challenge 3: `COUNT(*)` memberi `TotalMahasiswa` 8.
+
+![sql-07c-challenge-3](docs/images/sql-07c-challenge-3.png)
+
+**sql-07d-challenge-4**
+
+Challenge 4: jumlah mahasiswa per program studi dengan `LEFT JOIN` dan `GROUP BY`; DKV bernilai 0.
+
+![sql-07d-challenge-4](docs/images/sql-07d-challenge-4.png)
+
+**sql-08-mini-assignment**
+
+Mini Assignment: daftar mahasiswa diurutkan dengan `ORDER BY s.Name`, termasuk tiga mahasiswa baru.
+
+![sql-08-mini-assignment](docs/images/sql-08-mini-assignment.png)
+
+**sql-09-courses**
+
+Sembilan mata kuliah beserta SKS dan kode program studi pemiliknya (tabel tambahan).
+
+![sql-09-courses](docs/images/sql-09-courses.png)
+
+**sql-10-enrollment-detail**
 
 View `vw_EnrollmentDetail` menampilkan 22 data KRS; sebagian kolom Grade masih NULL.
 
-![sql-09-enrollment-detail](docs/images/sql-09-enrollment-detail.png)
+![sql-10-enrollment-detail](docs/images/sql-10-enrollment-detail.png)
 
-**sql-10-sks-ipk**
+**sql-11-sks-ipk**
 
-Total SKS per mahasiswa per term (`SUM` dan `GROUP BY`), dan IPK sederhana per mahasiswa dari view `vw_StudentGpa`.
+Total SKS per mahasiswa per term (`SUM` dan `GROUP BY`), dan IPK dari view `vw_StudentGpa`.
 
-![sql-10-sks-ipk](docs/images/sql-10-sks-ipk.png)
+![sql-11-sks-ipk](docs/images/sql-11-sks-ipk.png)
 
-**sql-11-uji-constraint**
+**sql-12-uji-constraint-tambahan**
 
-Enam pelanggaran constraint ditolak SQL Server: FK (547), NIM duplikat (2627), NIM berhuruf (547), Credits 9 (547), Grade Z (547), dan KRS ganda (2627).
+Empat pelanggaran constraint tambahan ditolak: NIM berhuruf (547), Credits 9 (547), Grade Z (547), dan KRS ganda (2627).
 
-![sql-11-uji-constraint](docs/images/sql-11-uji-constraint.png)
+![sql-12-uji-constraint-tambahan](docs/images/sql-12-uji-constraint-tambahan.png)
 
-**sql-12-struktur**
+**sql-13-struktur**
 
 Daftar kolom keempat tabel dan keempat foreign key dari `INFORMATION_SCHEMA` dan `sys.foreign_keys`.
 
-![sql-12-struktur](docs/images/sql-12-struktur.png)
+![sql-13-struktur](docs/images/sql-13-struktur.png)
 
 ## Aplikasi
 
@@ -254,7 +283,7 @@ StudentRegistration/
 | `App.axaml(.cs)` | Tema Fluent, warna aksen hijau, dan style (kartu, pill tabs, tombol) |
 | `MainWindow.axaml` | Tampilan: banner error, header, tiga tab, status bar, dan wadah overlay dialog |
 | `MainWindow.axaml.cs` | Logika di code-behind: `LoadAll()`, `LoadStudents()`, `RefreshButton_Click`, filter, KRS, dan banner error |
-| `Models/*.cs` | Kelas data. `Program` adalah model program studi |
+| `Models/*.cs` | Kelas data. `Student` berisi `ProgramName` dari JOIN, `Program` berisi `IsActive` |
 | `Repositories/StudentRepository.cs` | Mahasiswa (JOIN), `COUNT(*)`, program studi, dan `GROUP BY` |
 | `Repositories/EnrollmentRepository.cs` | Mata kuliah, KRS dari `vw_EnrollmentDetail`, IPK, `INSERT`, dan `DELETE` |
 | `AppConfig.cs` | Connection string dari environment variable `STUDENTDB_CONN`, atau `appsettings.json` lokal |
@@ -280,11 +309,14 @@ if (programId != null) cmd.Parameters.AddWithValue("@programId", programId.Value
 
 using var reader = cmd.ExecuteReader();
 int iTelp = reader.GetOrdinal("PhoneNumber");
+int iLahir = reader.GetOrdinal("BirthDate");
 while (reader.Read())
 {
     hasil.Add(new Student
     {
         NIM = reader.GetString(reader.GetOrdinal("NIM")),
+        Name = reader.GetString(reader.GetOrdinal("Name")),
+        BirthDate = reader.IsDBNull(iLahir) ? null : reader.GetDateTime(iLahir),
         PhoneNumber = reader.IsDBNull(iTelp) ? null : reader.GetString(iTelp),
         // ...kolom lain
     });
@@ -335,7 +367,7 @@ flowchart TD
 
 **Fitur**
 
-1. Tab **Mahasiswa**: DataGrid hasil JOIN (ID, NIM, Nama, Program Studi, Tanggal Lahir `dd/MM/yyyy`, Telepon, Alamat, Dibuat), tombol Refresh, label Total Mahasiswa dari `SELECT COUNT(*)`, dan filter program studi (query `WHERE` berparameter).
+1. Tab **Mahasiswa**: DataGrid hasil JOIN (ID, NIM, Nama, Program Studi, Tanggal Lahir `dd/MM/yyyy`, No. Telepon, Alamat, Dibuat), tombol Refresh, label Total Mahasiswa dari `SELECT COUNT(*)`, dan filter program studi (query `WHERE` berparameter).
 2. Tab **Program Studi**: jumlah mahasiswa per program studi dari `GROUP BY`, ditampilkan sebagai bar horizontal.
 3. Tab **KRS**: pilih mahasiswa, lihat mata kuliah, total SKS, dan IPK. Tambah KRS (`INSERT`) dan hapus KRS dengan konfirmasi (`DELETE`). Error KRS ganda dan pelanggaran constraint ditampilkan sebagai pesan yang ramah.
 4. Jika koneksi gagal, banner merah muncul di atas window dengan tombol Coba Lagi, dan aplikasi tidak crash.
@@ -390,13 +422,13 @@ Filter Teknik Informatika dipilih. Hanya 3 baris tampil lewat query `WHERE Progr
 
 **3. Refresh setelah data berubah**
 
-Satu mahasiswa baru disisipkan langsung lewat SQL. Tampilan belum berubah sampai tombol Refresh diklik, lalu baris ke-9 muncul dan total menjadi 9. ID barisnya 12 karena beberapa nomor IDENTITY terpakai oleh uji constraint yang gagal.
+Satu mahasiswa baru disisipkan langsung lewat SQL. Tampilan belum berubah sampai tombol Refresh diklik, lalu baris ke-9 muncul dan total menjadi 9. ID barisnya 12 karena beberapa nomor IDENTITY terpakai oleh INSERT yang gagal pada uji constraint.
 
 ![Refresh setelah data berubah](docs/images/app-03-refresh.png)
 
 **4. Tab Program Studi**
 
-Jumlah mahasiswa per program studi tampil sebagai bar horizontal. Lebar bar sebanding dengan jumlah, dan prodi tanpa mahasiswa menampilkan bar minimal.
+Jumlah mahasiswa per program studi tampil sebagai bar horizontal. Lebar bar sebanding dengan jumlah, dan prodi tanpa mahasiswa (DKV) menampilkan bar minimal.
 
 ![Tab Program Studi](docs/images/app-04-program-studi.png)
 
@@ -443,9 +475,9 @@ Connection string dengan password salah. Aplikasi tidak crash: banner merah munc
 - [x] SQL Server berjalan dan versinya tampil (`SELECT @@VERSION`).
 - [x] Database `StudentRegistrationDB` dibuat.
 - [x] Tabel Programs dan Students dibuat dengan constraint bernama (PK, UQ, DF, FK).
-- [x] Seed 5 program studi dan 5 mahasiswa.
+- [x] Seed 5 program studi dan 5 mahasiswa sesuai modul.
 - [x] Mini Assignment: 3 mahasiswa baru (TI, SI, TE) dan query `ORDER BY`.
-- [x] Query SELECT, JOIN, COUNT, dan GROUP BY.
+- [x] Query SELECT, JOIN, uji FK dan UNIQUE, Challenge 1 sampai 4.
 - [x] Tabel tambahan Courses dan Enrollments, view, serta query SKS dan IPK.
 - [x] Pelanggaran constraint diuji dan ditolak.
 - [x] File `.sql` dapat dijalankan berulang.
@@ -472,7 +504,7 @@ Connection string dengan password salah. Aplikasi tidak crash: banner merah munc
 | Pillow belum terpasang | `pip install pillow` |
 | Output `@@VERSION` berisi karakter tab | Renderer mengubah tab menjadi spasi agar teks tidak hilang saat digambar |
 | `Credits` bertipe `TINYINT` | Dibaca dengan `GetByte`, bukan `GetInt32` |
-| Nomor ID mahasiswa melompat (baris baru bernomor 12, bukan 9) | Insert yang gagal pada uji constraint tetap memakai nomor `IDENTITY`. Ini perilaku normal SQL Server |
+| Nomor ID mahasiswa melompat (baris baru bernomor 12, bukan 9) | INSERT yang gagal pada uji constraint tetap memakai nomor `IDENTITY`. Ini perilaku normal SQL Server |
 | Kolom DataGrid terpotong (telepon, tanggal, alamat) | Menyesuaikan lebar kolom, memakai font 12, dan menampilkan kolom Dibuat tanpa jam |
 | Tombol hapus berada di dalam template baris DataGrid | Event `Click` ditangkap di level DataGrid, lalu tombol dan barisnya dicari dari `e.Source` |
 | Dialog overlay perlu diuji | Dialog berupa `Task` dengan `TaskCompletionSource`; test membaca teks dialog dan mengklik tombolnya lewat kontrol bernama |

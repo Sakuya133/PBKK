@@ -1,0 +1,18 @@
+$ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
+> SELECT s.NIM, s.Name, p.ProgramName, s.BirthDate, s.PhoneNumber
+> FROM Students s
+> INNER JOIN Programs p ON s.ProgramId = p.ProgramId
+> ORDER BY s.Name;
+
+NIM|Name|ProgramName|BirthDate|PhoneNumber
+---|----|-----------|---------|-----------
+20231001|Ahmad Rizki|Teknik Informatika|2003-03-12|081234567890
+20231003|Budi Santoso|Teknik Informatika|2003-11-05|081355667788
+20231004|Citra Lestari|Manajemen|2004-01-18|089900112233
+20231005|Dimas Prayoga|Teknik Elektro|2003-09-27|081288776655
+20231006|Eka Putra Wijaya|Teknik Informatika|2004-05-09|085711223344
+20231007|Fitri Handayani|Sistem Informasi|2003-12-30|087855667700
+20231008|Gilang Ramadhan|Teknik Elektro|2004-02-14|NULL
+20231002|Siti Aisyah|Sistem Informasi|2004-07-21|082233445566
+
+(8 rows affected)

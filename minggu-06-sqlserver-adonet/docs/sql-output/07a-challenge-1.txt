@@ -1,0 +1,15 @@
+$ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
+> SELECT * FROM Students;
+
+StudentId|NIM|Name|ProgramId|BirthDate|Address|PhoneNumber|CreatedAt|UpdatedAt
+---------|---|----|---------|---------|-------|-----------|---------|---------
+1|20231001|Ahmad Rizki|1|2003-03-12|Jl. Merdeka No. 123, Surabaya|081234567890|2026-12-09 10:57:07.0969135|NULL
+2|20231002|Siti Aisyah|2|2004-07-21|Jl. Diponegoro No. 45, Surabaya|082233445566|2026-12-09 10:57:07.0969135|NULL
+3|20231003|Budi Santoso|1|2003-11-05|Jl. Ahmad Yani No. 10, Surabaya|081355667788|2026-12-09 10:57:07.0969135|NULL
+4|20231004|Citra Lestari|3|2004-01-18|Jl. Darmo No. 20, Surabaya|089900112233|2026-12-09 10:57:07.0969135|NULL
+5|20231005|Dimas Prayoga|4|2003-09-27|Jl. Raya ITS, Surabaya|081288776655|2026-12-09 10:57:07.0969135|NULL
+6|20231006|Eka Putra Wijaya|1|2004-05-09|Jl. Kertajaya No. 77, Surabaya|085711223344|2026-12-09 10:57:07.0969135|NULL
+7|20231007|Fitri Handayani|2|2003-12-30|Jl. Raya Darmo No. 8, Surabaya|087855667700|2026-12-09 10:57:07.0969135|NULL
+8|20231008|Gilang Ramadhan|4|2004-02-14|Jl. Manyar Kertoarjo No. 3, Surabaya|NULL|2026-12-09 10:57:07.0969135|NULL
+
+(8 rows affected)

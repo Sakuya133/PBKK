@@ -1,22 +1,15 @@
 $ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
-> SELECT COUNT(*) AS TotalMahasiswa FROM Students;
 > SELECT p.ProgramName, COUNT(s.StudentId) AS JumlahMahasiswa
 > FROM Programs p
-> LEFT JOIN Students s ON s.ProgramId = p.ProgramId
-> GROUP BY p.ProgramName
-> ORDER BY JumlahMahasiswa DESC, p.ProgramName;
+> LEFT JOIN Students s ON p.ProgramId = s.ProgramId
+> GROUP BY p.ProgramId, p.ProgramName;
 
-TotalMahasiswa
---------------
-8
-
-(1 rows affected)
 ProgramName|JumlahMahasiswa
 -----------|---------------
-Sistem Informasi|3
 Teknik Informatika|3
+Sistem Informasi|2
+Manajemen|1
 Teknik Elektro|2
-Manajemen|0
-Teknik Sipil|0
+Desain Komunikasi Visual|0
 
 (5 rows affected)

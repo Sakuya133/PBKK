@@ -1,0 +1,8 @@
+$ sqlcmd -S localhost,1433 -U sa -P ******** -d StudentRegistrationDB -C -W -s "|"
+> SELECT COUNT(*) AS TotalMahasiswa FROM Students;
+
+TotalMahasiswa
+--------------
+8
+
+(1 rows affected)

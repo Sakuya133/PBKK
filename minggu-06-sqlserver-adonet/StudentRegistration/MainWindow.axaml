@@ -56,10 +56,10 @@
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="ID" Binding="{Binding StudentId}" Width="58" />
                                     <DataGridTextColumn Header="NIM" Binding="{Binding NIM}" Width="98" />
-                                    <DataGridTextColumn Header="Nama" Binding="{Binding FullName}" Width="165" />
+                                    <DataGridTextColumn Header="Nama" Binding="{Binding Name}" Width="165" />
                                     <DataGridTextColumn Header="Program Studi" Binding="{Binding ProgramName}" Width="155" />
-                                    <DataGridTextColumn Header="Tanggal Lahir" Binding="{Binding DateOfBirthText}" Width="125" />
-                                    <DataGridTextColumn Header="Telepon" Binding="{Binding PhoneText}" Width="135" />
+                                    <DataGridTextColumn Header="Tanggal Lahir" Binding="{Binding BirthDateText}" Width="125" />
+                                    <DataGridTextColumn Header="No. Telepon" Binding="{Binding PhoneText}" Width="135" />
                                     <DataGridTextColumn Header="Alamat" Binding="{Binding AddressText}" Width="*" />
                                     <DataGridTextColumn Header="Dibuat" Binding="{Binding CreatedAtText}" Width="115" />
                                 </DataGrid.Columns>

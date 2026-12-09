@@ -325,13 +325,12 @@ Form dalam mode edit dengan pesan validasi di-reset. Semua isian dan pesan koson
 | WPF dan LocalDB tidak ada di Linux | Mengganti ke Avalonia dan SQL Server 2022 di Docker, dengan pola MVVM dan ADO.NET yang sama |
 | Docker belum terpasang, lalu `permission denied` pada `docker.sock` | Memasang Docker (snap), membuat grup `docker`, menambahkan akun ke grup, dan memperbaiki grup socket |
 | `docker.service` tidak ditemukan | Pada snap, servis dikelola dengan `sudo snap restart docker` |
-| Sertifikat TLS SQL Server di container tidak tepercaya untuk `SqlClient` | Connection string memakai `TrustServerCertificate=True` (hanya untuk lingkungan pengembangan) |
+| `SqlClient` 8 mengenkripsi koneksi secara bawaan, sedangkan sertifikat SQL Server di container ditandatangani sendiri | Connection string memakai `TrustServerCertificate=True` sejak awal (hanya untuk lingkungan pengembangan), sehingga kesalahan sertifikat tidak muncul |
 | `Avalonia.Headless.XUnit` 12 memakai xUnit v3 | Project test memakai `xunit.v3` dan `OutputType` Exe |
 | DataGrid versi ini tidak punya `AlternatingRowBackground` | Membuat attached property `Zebra.Aktif` yang mewarnai baris saat `LoadingRow` |
 | Compiled binding gagal di kolom DataGrid dan template | Menambahkan `x:DataType` pada DataGrid dan setiap `DataTemplate` |
 | Teks pada tabel terpotong (NIM, Gender, header No) | Mengubah kolom teks menjadi template column dengan margin kecil dan menyesuaikan lebar kolom |
 | Pesan validasi NIM terpotong di panel form | Style pesan error memakai `TextWrapping="Wrap"` |
-| Dialog di dalam window tidak bisa diambil dengan dua capture | Tidak perlu composite: overlay ada di window utama, jadi cukup satu `CaptureRenderedFrame()` |
 
 ## Cara Menjalankan
 

@@ -1,0 +1,15 @@
++-----------------------+-------------------------------------+------+-----+----------+----------------+
+| Field                 | Type                                | Null | Key | Default  | Extra          |
++-----------------------+-------------------------------------+------+-----+----------+----------------+
+| id_user               | int(11) unsigned                    | NO   | PRI | NULL     | auto_increment |
+| name                  | varchar(100)                        | NO   |     | NULL     |                |
+| email                 | varchar(100)                        | NO   | UNI | NULL     |                |
+| password              | varchar(255)                        | NO   |     | NULL     |                |
+| role                  | enum('customer','admin','operator') | NO   |     | customer |                |
+| phone                 | varchar(20)                         | YES  |     | NULL     |                |
+| address               | text                                | YES  |     | NULL     |                |
+| failed_login_attempts | tinyint(3) unsigned                 | YES  |     | 0        |                |
+| locked_until          | datetime                            | YES  |     | NULL     |                |
+| created_at            | datetime                            | YES  |     | NULL     |                |
+| updated_at            | datetime                            | YES  |     | NULL     |                |
++-----------------------+-------------------------------------+------+-----+----------+----------------+

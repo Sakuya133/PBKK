@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: auth-db
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS}
+      MARIADB_DATABASE: db_shopease
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASS}
+      TZ: Asia/Jakarta
+    ports:
+      - "3309:3306"
+    volumes:
+      - auth-data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  php:
+    build: ./docker/php
+    container_name: auth-php
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app/shopease
+    command: ["sleep", "infinity"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+
+volumes:
+  auth-data:

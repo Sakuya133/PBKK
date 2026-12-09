@@ -1,0 +1,15 @@
+# 1. Setelah registrasi lewat form: role otomatis customer
++---------+----------------------------+----------+
+| id_user | email                      | role     |
++---------+----------------------------+----------+
+|       5 | operator.hol@shopease.test | customer |
++---------+----------------------------+----------+
+
+# 2. UPDATE role (query OK)
+
+# 3. Setelah UPDATE
++---------+----------------------------+----------+
+| id_user | email                      | role     |
++---------+----------------------------+----------+
+|       5 | operator.hol@shopease.test | operator |
++---------+----------------------------+----------+

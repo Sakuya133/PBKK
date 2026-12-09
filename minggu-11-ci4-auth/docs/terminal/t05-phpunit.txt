@@ -1,0 +1,117 @@
+Runtime:       PHP 8.3.37
+Configuration: /app/shopease/phpunit.dist.xml
+
+................................................................. 65 / 92 ( 70%)
+...........................                                       92 / 92 (100%)
+
+Time: 00:40.169, Memory: 18.00 MB
+
+Access (Tests\Feature\Access)
+ ✔ Customer ke admin ditolak kembali ke beranda
+ ✔ Customer ke admin users dan logs ditolak
+ ✔ Operator ke admin ditolak
+ ✔ Admin boleh ke operator
+ ✔ Customer ke operator ditolak
+ ✔ Operator boleh ke operator
+ ✔ Dashboard customer hanya untuk customer
+ ✔ Profil dan password boleh untuk semua role
+ ✔ Admin dashboard menampilkan statistik
+ ✔ Navbar tamu dan login
+ ✔ Sudah login tidak bisa buka login dan register
+
+Account (Tests\Feature\Account)
+ ✔ Profil diperbarui
+ ✔ Telepon tidak valid ditolak
+ ✔ Profil tidak bisa mengubah role atau email
+ ✔ Password lama salah ditolak
+ ✔ Password baru tidak boleh sama dengan lama
+ ✔ Password baru lemah ditolak with data set "pendek"
+ ✔ Password baru lemah ditolak with data set "hanya huruf"
+ ✔ Password baru lemah ditolak with data set "hanya angka"
+ ✔ Password baru lemah ditolak with data set "umum password123"
+ ✔ Password baru lemah ditolak with data set "umum kapital"
+ ✔ Password baru lemah ditolak with data set "umum admin123"
+ ✔ Konfirmasi password baru harus sama
+ ✔ Ganti password berhasil
+
+Admin Users (Tests\Feature\AdminUsers)
+ ✔ Daftar pengguna tanpa kolom password
+ ✔ Pencarian pengguna
+ ✔ Admin mengubah role user lain dan tercatat
+ ✔ Admin tidak bisa mengubah role dirinya sendiri
+ ✔ Admin terakhir tidak bisa diturunkan
+ ✔ Admin kedua bisa diturunkan oleh admin lain
+ ✔ Role tidak valid ditolak
+ ✔ Customer tidak bisa mengubah role
+ ✔ Log admin dengan filter event
+
+Auth (Tests\Feature\Auth)
+ ✔ Hol 1 registrasi berhasil
+ ✔ Hol 2 email duplikat ditolak
+ ✔ Hol 3 password kurang dari 8 ditolak
+ ✔ Hol 4 konfirmasi beda ditolak
+ ✔ Hol 5 login benar
+ ✔ Hol 6 login salah
+ ✔ Hol 7 logout mengakhiri session
+ ✔ Hol 8 halaman terlindungi tanpa login ke login
+ ✔ Password tersimpan sebagai hash
+ ✔ Role dari form diabaikan
+ ✔ Email dinormalisasi huruf kecil dan trim
+ ✔ Redirect setelah login sesuai role
+ ✔ Pesan gagal generik untuk email tidak terdaftar
+ ✔ Lockout setelah lima gagal dan login benar tetap ditolak
+ ✔ Login berhasil setelah kunci kedaluwarsa dan reset penghitung
+ ✔ Logout via get ditolak
+ ✔ Post tanpa csrf ditolak
+ ✔ Open redirect eksternal diabaikan
+ ✔ Redirect to internal diikuti
+ ✔ Safe redirect helper
+ ✔ Tamu diarahkan ke login dari tombol keranjang
+ ✔ Customer melihat tooltip keranjang
+ ✔ Sesi idle lebih dari 30 menit dikeluarkan
+ ✔ Sesi aktif tidak dikeluarkan
+ ✔ Throttler login maksimal sepuluh per menit
+ ✔ Password tidak masuk flash input
+ ✔ Auth logs tercatat untuk setiap event
+
+Catalog (Tests\Feature\Catalog)
+ ✔ Beranda tidak menampilkan produk inactive
+ ✔ Katalog tidak menampilkan produk inactive
+ ✔ Pagination delapan produk per halaman
+ ✔ Urut harga termurah dahulu
+ ✔ Pencarian tanpa hasil
+ ✔ Keluaran di escape
+ ✔ Pencarian dan filter kategori
+ ✔ Navbar memuat kategori dari view cell
+
+Contact (Tests\Feature\Contact)
+ ✔ Post valid tersimpan di database
+ ✔ Post tidak valid diarahkan kembali dengan error
+ ✔ Pesan kosong ditolak dengan pesan bahasa indonesia
+ ✔ Tanpa token csrf ditolak
+ ✔ Honeypot terisi ditolak
+ ✔ Honeypot terisi tidak menyimpan data
+ ✔ Throttler membatasi lima kali per menit
+
+Health
+ ✔ Is defined app path
+ ✔ Base url has been set
+
+Routing (Tests\Feature\Routing)
+ ✔ Route get membalas 200 with data set "beranda"
+ ✔ Route get membalas 200 with data set "tentang"
+ ✔ Route get membalas 200 with data set "kontak"
+ ✔ Route get membalas 200 with data set "katalog"
+ ✔ Route get membalas 200 with data set "katalog cari"
+ ✔ Route get membalas 200 with data set "kategori"
+ ✔ Route get membalas 200 with data set "detail produk"
+ ✔ Route get membalas 200 with data set "login"
+ ✔ Route get membalas 200 with data set "register"
+ ✔ Slug kategori tidak ada menghasilkan 404
+ ✔ Slug produk tidak ada menghasilkan 404
+ ✔ Produk inactive menghasilkan 404
+ ✔ Auto routing mati
+ ✔ Route dengan method salah tidak dikenali
+ ✔ Halaman 404 memakai tampilan shop ease
+
+OK (92 tests, 283 assertions)

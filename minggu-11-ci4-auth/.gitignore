@@ -1,0 +1,13 @@
+.env
+shopease/.env
+shopease/vendor/
+shopease/writable/*
+!shopease/writable/.gitkeep
+!shopease/writable/index.html
+!shopease/writable/*/
+shopease/writable/*/*
+!shopease/writable/*/index.html
+!shopease/writable/*/.gitkeep
+node_modules/
+test-results/
+playwright-report/

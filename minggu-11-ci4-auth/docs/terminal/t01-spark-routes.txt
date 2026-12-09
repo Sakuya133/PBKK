@@ -1,0 +1,33 @@
+
+CodeIgniter v4.7.7 Command Line Tool - Server Time: 2026-12-09 22:12:59 UTC+07:00
+
++--------+---------------------------+----------------------+-------------------------------------------------------+-----------------------------------------+---------------------+
+| Method | Route                     | Name                 | Handler                                               | Before Filters                          | After Filters       |
++--------+---------------------------+----------------------+-------------------------------------------------------+-----------------------------------------+---------------------+
+| GET    | /                         | home                 | \App\Controllers\HomeController::index                | csrf sessiontimeout                     |                     |
+| GET    | about                     | »                    | \App\Controllers\HomeController::about                | csrf sessiontimeout                     |                     |
+| GET    | contact                   | »                    | \App\Controllers\ContactController::index             | csrf sessiontimeout                     |                     |
+| GET    | katalog                   | catalog              | \App\Controllers\CatalogController::index             | csrf sessiontimeout                     |                     |
+| GET    | kategori/([^/]+)          | category             | \App\Controllers\CatalogController::category/$1       | csrf sessiontimeout                     |                     |
+| GET    | produk/([^/]+)            | product              | \App\Controllers\ProductController::detail/$1         | csrf sessiontimeout                     |                     |
+| GET    | register                  | »                    | \App\Controllers\AuthController::register             | csrf sessiontimeout                     |                     |
+| GET    | login                     | »                    | \App\Controllers\AuthController::login                | csrf sessiontimeout                     |                     |
+| GET    | akun                      | akun.home            | \App\Controllers\AccountController::index             | csrf sessiontimeout auth:customer       | auth:customer       |
+| GET    | akun/keranjang            | akun.cart            | \App\Controllers\PlaceholderController::cart          | csrf sessiontimeout auth:customer       | auth:customer       |
+| GET    | akun/profil               | akun.profile         | \App\Controllers\AccountController::profile           | csrf sessiontimeout auth                | auth                |
+| GET    | akun/password             | akun.password        | \App\Controllers\AccountController::password          | csrf sessiontimeout auth                | auth                |
+| GET    | admin                     | admin.home           | \App\Controllers\Admin\DashboardController::index     | csrf sessiontimeout auth:admin          | auth:admin          |
+| GET    | admin/users               | admin.users          | \App\Controllers\Admin\UsersController::index         | csrf sessiontimeout auth:admin          | auth:admin          |
+| GET    | admin/logs                | admin.logs           | \App\Controllers\Admin\LogsController::index          | csrf sessiontimeout auth:admin          | auth:admin          |
+| GET    | operator                  | operator.home        | \App\Controllers\Operator\DashboardController::index  | csrf sessiontimeout auth:operator,admin | auth:operator,admin |
+| POST   | contact                   | contact.send         | \App\Controllers\ContactController::send              | csrf sessiontimeout honeypot throttle   | throttle honeypot   |
+| POST   | register                  | register.store       | \App\Controllers\AuthController::store                | csrf sessiontimeout                     |                     |
+| POST   | login                     | login.post           | \App\Controllers\AuthController::authenticate         | csrf sessiontimeout throttle:10         | throttle:10         |
+| POST   | logout                    | »                    | \App\Controllers\AuthController::logout               | csrf sessiontimeout                     |                     |
+| POST   | akun/profil               | akun.profile.update  | \App\Controllers\AccountController::updateProfile     | csrf sessiontimeout auth                | auth                |
+| POST   | akun/password             | akun.password.update | \App\Controllers\AccountController::updatePassword    | csrf sessiontimeout auth throttle:10    | throttle:10 auth    |
+| POST   | admin/users/([0-9]+)/role | admin.users.role     | \App\Controllers\Admin\UsersController::changeRole/$1 | csrf sessiontimeout auth:admin          | auth:admin          |
++--------+---------------------------+----------------------+-------------------------------------------------------+-----------------------------------------+---------------------+
+
+Required Before Filters: forcehttps, pagecache
+ Required After Filters: pagecache, performance

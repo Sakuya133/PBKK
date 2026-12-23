@@ -1,0 +1,8 @@
++-------------+--------------------+------------+-----+--------------+-------------+-------------------------+----------------+
+| id_movement | produk             | type       | qty | stock_before | stock_after | reason                  | oleh           |
++-------------+--------------------+------------+-----+--------------+-------------+-------------------------+----------------+
+|           4 | Smartwatch Fit Pro | in         |   3 |            0 |           3 | Stok awal               | NULL           |
+|          22 | Smartwatch Fit Pro | in         |  20 |            3 |          23 | Restock dari pemasok    | Admin ShopEase |
+|          23 | Smartwatch Fit Pro | out        |   2 |           23 |          21 | Sampel untuk fotografer | Admin ShopEase |
+|          24 | Smartwatch Fit Pro | adjustment |   6 |           21 |          15 | Edit produk             | Admin ShopEase |
++-------------+--------------------+------------+-----+--------------+-------------+-------------------------+----------------+

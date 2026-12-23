@@ -1,0 +1,17 @@
++----------+------------+------------------------+--------------------------------------+------------+------------+
+| id_image | id_product | produk                 | image                                | is_primary | sort_order |
++----------+------------+------------------------+--------------------------------------+------------+------------+
+|        1 |          1 | Sepatu Sneakers        | seed-sepatu-sneakers-1.jpg           |          1 |          0 |
+|        2 |          1 | Sepatu Sneakers        | seed-sepatu-sneakers-2.jpg           |          0 |          1 |
+|        3 |          2 | Headphone Bluetooth    | seed-headphone-bluetooth-1.jpg       |          1 |          0 |
+|        4 |          2 | Headphone Bluetooth    | seed-headphone-bluetooth-2.jpg       |          0 |          1 |
+|        5 |          3 | Earbuds Nirkabel Aero  | seed-earbuds-nirkabel-aero-1.jpg     |          1 |          0 |
+|        6 |          4 | Smartwatch Fit Pro     | seed-smartwatch-fit-pro-1.jpg        |          1 |          0 |
+|        7 |          4 | Smartwatch Fit Pro     | seed-smartwatch-fit-pro-2.jpg        |          0 |          1 |
+|        8 |          5 | Speaker Bluetooth Mini | seed-speaker-bluetooth-mini-1.jpg    |          1 |          0 |
+|        9 |          5 | Speaker Bluetooth Mini | seed-speaker-bluetooth-mini-2.jpg    |          0 |          1 |
+|       10 |          5 | Speaker Bluetooth Mini | seed-speaker-bluetooth-mini-3.jpg    |          0 |          2 |
+|       11 |          6 | Power Bank 20.000 mAh  | seed-power-bank-20000-mah-1.jpg      |          1 |          0 |
+|       44 |         25 | Kemeja Flanel Premium  | 1798054794_cacd593e5057a6b83494.jpg  |          1 |          0 |
+|       46 |         25 | Kemeja Flanel Premium  | 1798054794_918b7cc09909caf6fbdb.webp |          0 |          1 |
++----------+------------+------------------------+--------------------------------------+------------+------------+

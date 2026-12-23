@@ -1,0 +1,18 @@
+.env
+shopease/.env
+shopease/vendor/
+shopease/writable/*
+!shopease/writable/.gitkeep
+!shopease/writable/index.html
+!shopease/writable/*/
+shopease/writable/*/*
+!shopease/writable/*/index.html
+!shopease/writable/*/.gitkeep
+node_modules/
+test-results/
+playwright-report/
+# Gambar hasil unggahan (uji dan penggunaan nyata) tidak ikut commit. Gambar contoh seed-* dan .htaccess ikut.
+shopease/public/uploads/products/*
+!shopease/public/uploads/products/seed-*
+!shopease/public/uploads/products/thumb_seed-*
+!shopease/public/uploads/products/.htaccess

@@ -1,0 +1,22 @@
+# Folder unggahan hanya menyajikan gambar. Skrip tidak boleh dieksekusi di sini.
+# (Apache 2.4. Pada Nginx, lihat catatan di README bagian deployment.)
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .cgi
+RemoveType .php .phtml .phar
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|html?|svg|js)$">
+    Require all denied
+</FilesMatch>
+Options -ExecCGI -Indexes
+# Hanya jenis gambar yang boleh disajikan.
+<FilesMatch "(?i)^(thumb_)?[A-Za-z0-9._-]+\.(jpe?g|png|webp)$">
+    Require all granted
+</FilesMatch>
+Header set X-Content-Type-Options "nosniff"

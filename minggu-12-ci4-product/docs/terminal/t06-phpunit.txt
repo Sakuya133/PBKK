@@ -1,0 +1,19 @@
+
+
+Product Hol (Tests\Feature\ProductHol)
+ ✔ Hol 01 tambah kategori
+ ✔ Hol 02 tambah produk
+ ✔ Hol 03 produk tanpa kategori ditolak
+ ✔ Hol 04 edit produk
+ ✔ Hol 05 hapus produk
+ ✔ Hol 06 upload gambar
+ ✔ Hol 07 tambah produk dengan stok nol
+ ✔ Hol 08 hapus kategori yang masih digunakan ditolak
+ ✔ Hol 09 customer membuka halaman admin ditolak
+ ✔ Hol 10 operator membuka halaman produk diizinkan
+
+OK (10 tests, 48 assertions)
+
+--- seluruh suite ---
+Time: 02:26.241, Memory: 54.00 MB
+OK (197 tests, 660 assertions)

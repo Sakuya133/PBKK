@@ -1,0 +1,25 @@
+.env
+tiketin/.env
+tiketin/vendor/
+tiketin/writable/cache/*
+tiketin/writable/logs/*
+tiketin/writable/session/*
+tiketin/writable/debugbar/*
+tiketin/writable/uploads/*
+tiketin/writable/pdf/*
+!tiketin/writable/**/index.html
+!tiketin/writable/**/.gitkeep
+tiketin/build/
+tiketin/builds/
+# poster hasil unggahan (poster seed ikut di-commit)
+tiketin/public/uploads/posters/*
+!tiketin/public/uploads/posters/seed-*
+!tiketin/public/uploads/posters/.htaccess
+node_modules/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+test-results/
+playwright-report/
+.phpunit.cache/
+*.log

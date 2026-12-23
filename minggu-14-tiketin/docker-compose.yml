@@ -1,0 +1,36 @@
+# TIKETIN: database MariaDB (port host 3311) dan container PHP 8.3 (web di port 8083).
+services:
+  db:
+    image: mariadb:11
+    container_name: tiketin-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3311:3306"
+    volumes:
+      - tiketin-data:/var/lib/mysql
+      - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  php:
+    build: ./docker/php
+    container_name: tiketin-php
+    user: "1000:1000"
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /app/tiketin
+    volumes:
+      - ./:/app
+    ports:
+      - "8083:8083"
+    command: sleep infinity
+volumes:
+  tiketin-data:

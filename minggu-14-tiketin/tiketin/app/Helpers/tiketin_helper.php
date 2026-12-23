@@ -3,8 +3,6 @@
 // fungsi kecil yang dipakai berulang di banyak halaman
 
 use CodeIgniter\Exceptions\PageNotFoundException;
-use chillerlan\QRCode\QRCode;
-use chillerlan\QRCode\QROptions;
 
 // format rupiah: 505000 -> Rp505.000
 function rupiah($angka)
@@ -181,13 +179,15 @@ function token_qr()
 // gambar QR sebagai data URI PNG (bisa langsung dipakai di <img src>)
 function qr_gambar($teks)
 {
-    $opsi = new QROptions([
-        'outputType'  => QRCode::OUTPUT_IMAGE_PNG,
-        'scale'       => 6,
-        'outputBase64' => true,
+    // QR Code PNG sebagai data URI, siap dipasang di <img src="...">
+    $opsi = new \chillerlan\QRCode\QROptions([
+        'outputInterface' => \chillerlan\QRCode\Output\QRGdImagePNG::class,
+        'scale'           => 6,
+        'outputBase64'    => true,
+        'quietzoneSize'   => 2,
     ]);
 
-    return (new QRCode($opsi))->render($teks);
+    return (new \chillerlan\QRCode\QRCode($opsi))->render($teks);
 }
 
 // ---------- kepemilikan data ----------

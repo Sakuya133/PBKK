@@ -37,6 +37,9 @@ $routes->group('customer', ['filter' => 'role:customer', 'namespace' => 'App\Con
     $routes->post('bookings/(:segment)/cancel', 'BookingController::cancel/$1');
     $routes->post('bookings/(:segment)/pay', 'PaymentController::pay/$1');
     $routes->get('payments', 'PaymentController::index');
+    $routes->get('tickets', 'TicketController::index');
+    $routes->get('tickets/(:segment)/pdf', 'TicketController::pdf/$1');
+    $routes->get('tickets/(:segment)', 'TicketController::show/$1');
 });
 
 // ---------- simulator gateway (untuk demo) ----------

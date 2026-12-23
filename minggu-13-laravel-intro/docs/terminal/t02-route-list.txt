@@ -1,0 +1,11 @@
+
+  GET|HEAD       / .......................................... routes/web.php:7
+  GET|HEAD       beranda ................. beranda › HalamanController@beranda
+  GET|HEAD       halo ...................................... routes/web.php:12
+  GET|HEAD       kontak .................... kontak › HalamanController@kontak
+  GET|HEAD       matkul ........ matkul.index › HalamanController@daftarMatkul
+  GET|HEAD       matkul/{kode} ...... matkul.detail › HalamanController@matkul
+  GET|HEAD       tentang ................. tentang › HalamanController@tentang
+
+                                                            Showing [7] routes
+

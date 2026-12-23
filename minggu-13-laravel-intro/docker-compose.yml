@@ -1,0 +1,12 @@
+# Container PHP untuk Minggu 13. Aplikasi Laravel ada di app-laravel/ dan dijalankan dengan php artisan serve.
+services:
+  php:
+    build: ./docker
+    container_name: laravel-php
+    user: "1000:1000"
+    working_dir: /app/app-laravel
+    volumes:
+      - ./:/app
+    ports:
+      - "8000:8000"
+    command: sleep infinity

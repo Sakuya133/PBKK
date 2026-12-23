@@ -1,0 +1,3 @@
+PHP 8.3.38 (cli) (built: Dec 19 2026 02:27:54) (NTS)
+Composer version 2.11.4 2026-12-09 16:36:26
+Laravel Framework 13.49.0

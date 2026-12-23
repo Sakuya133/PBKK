@@ -1,0 +1,24 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                        0.15s  
+
+   PASS  Tests\Feature\HalamanTest
+  ✓ halo mengembalikan teks                                              0.02s  
+  ✓ welcome bisa dibuka                                                  0.01s  
+  ✓ beranda                                                              0.01s  
+  ✓ tentang                                                              0.01s  
+  ✓ kontak                                                               0.01s  
+  ✓ daftar matkul                                                        0.01s  
+  ✓ detail matkul                                                        0.01s  
+  ✓ detail matkul huruf kecil                                            0.01s  
+  ✓ matkul tidak ada 404                                                 0.01s  
+  ✓ url tidak dikenal 404                                                0.01s  
+  ✓ named route                                                          0.01s  
+  ✓ blade escape dan raw                                                 0.01s  
+
+  Tests:    14 passed (39 assertions)
+  Duration: 0.40s
+

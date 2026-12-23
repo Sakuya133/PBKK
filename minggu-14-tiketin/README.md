@@ -10,7 +10,7 @@ Kelas: Pemrograman Berbasis Kerangka Kerja (PBKK) (C)
 
 Repositori: https://github.com/Sakuya133/PBKK/tree/master/minggu-14-tiketin
 
-## 1. Ringkasan dan Konsep Inti
+## 2. Ringkasan dan Konsep Inti
 
 TIKETIN adalah aplikasi web pemesanan tiket acara. Penyelenggara (organizer) membuat acara dan kategori tiket. Pembeli (customer) memilih tiket, membuat booking, membayar, lalu menerima e-ticket berisi QR Code. Petugas (officer) memindai QR Code di pintu masuk. Admin dan organizer melihat dashboard serta laporan. Aplikasi dibuat dengan CodeIgniter 4 mengikuti dokumen PRD `docs/modul/PRD_Aplikasi_TIKETIN_CodeIgniter4.pdf`.
 
@@ -56,7 +56,7 @@ stateDiagram-v2
 | Pembayaran | Pending, Paid, Failed, Expired, Refunded | Satu booking boleh punya beberapa percobaan bayar, hanya satu yang sukses |
 | E-ticket | Valid, Used, Cancelled | Valid menjadi Used saat check-in, Cancelled saat refund |
 
-## 2. Teknologi dan Cara Menjalankan
+## 3. Teknologi dan Cara Menjalankan
 
 | Komponen | Versi |
 | --- | --- |
@@ -131,7 +131,7 @@ bash e2e/jalankan.sh
 
 Seeder juga mengisi 10 acara (satu draft dan satu sudah lewat), kategori tiket, serta contoh transaksi: 6 booking Paid, 2 Pending, 1 Expired, 1 Cancelled, beberapa check-in, dan contoh log callback.
 
-## 3. ERD dan Penjelasan Tabel
+## 4. ERD dan Penjelasan Tabel
 
 ```mermaid
 erDiagram
@@ -250,11 +250,11 @@ Kolom di luar daftar PRD: `users.deleted_at`, `events.deleted_at` (soft delete),
 
 ![Migrasi 13 tabel dan seeder](docs/images/91-terminal-migrate-seed.png)
 
-## 4. Implementasi per Modul
+## 5. Implementasi per Modul
 
 Urutan mengikuti PRD. Kode di bawah adalah kutipan dari berkas aslinya (dipendekkan seperlunya).
 
-### 4.1 Autentikasi dan RBAC (FR-001 sampai FR-003, FR-006)
+### 5.1 Autentikasi dan RBAC (FR-001 sampai FR-003, FR-006)
 
 Pengguna mendaftar sebagai customer. Peran tidak bisa dipilih sendiri dari form. Login memeriksa password dengan `password_verify`, akun nonaktif ditolak, dan percobaan gagal dibatasi 5 kali per 5 menit untuk kombinasi IP dan email. Hak akses dijaga filter `auth` dan `role:...` di `app/Config/Routes.php`.
 
@@ -284,7 +284,7 @@ if ($user === null || ! password_verify($password, $user['password'])) {
 
 ![Customer membuka halaman admin: akses ditolak](docs/images/80-akses-ditolak.png)
 
-### 4.2 Manajemen Pengguna (FR-005, FR-007)
+### 5.2 Manajemen Pengguna (FR-005, FR-007)
 
 Admin dapat menambah, mengubah, menonaktifkan, dan menghapus akun. Admin tidak bisa menonaktifkan atau menghapus akunnya sendiri. Akun nonaktif tidak bisa masuk, termasuk bila sesinya masih ada. Semua aksi tercatat di log aktivitas.
 
@@ -294,7 +294,7 @@ Admin dapat menambah, mengubah, menonaktifkan, dan menghapus akun. Admin tidak b
 
 ![Log aktivitas](docs/images/39-log-aktivitas.png)
 
-### 4.3 Manajemen Acara (FR-008 sampai FR-017)
+### 5.3 Manajemen Acara (FR-008 sampai FR-017)
 
 Admin dan organizer menambah, mengubah, mengarsipkan, dan menghapus acara (soft delete). Organizer hanya melihat acaranya sendiri. Upload poster divalidasi dari isi berkas, lalu gambar dibuat ulang dengan GD dan disimpan dengan nama acak. Katalog publik hanya menampilkan acara berstatus published yang belum lewat, dengan pencarian, filter kategori, filter tanggal, dan urutan.
 
@@ -333,7 +333,7 @@ if (peran() === 'organizer' && (int) $event['organizer_id'] !== user_id()) {
 
 ![Kategori acara](docs/images/36-kategori-acara.png)
 
-### 4.4 Manajemen Tiket (FR-018 sampai FR-025)
+### 5.4 Manajemen Tiket (FR-018 sampai FR-025)
 
 Setiap acara punya beberapa kategori tiket dengan harga, kuota, batas per pesanan, periode jual, dan status aktif. Status penjualan dihitung satu fungsi (`status_penjualan`): nonaktif, belum dibuka, sudah ditutup, habis, atau dijual. Penjualan berhenti otomatis saat stok habis. Admin juga menugaskan petugas check-in per acara.
 
@@ -343,7 +343,7 @@ Setiap acara punya beberapa kategori tiket dengan harga, kuota, batas per pesana
 
 ![Pilih tiket](docs/images/10-pilih-tiket.png)
 
-### 4.5 Booking (FR-026 sampai FR-035)
+### 5.5 Booking (FR-026 sampai FR-035)
 
 Booking dibuat dalam satu transaksi database. Baris kategori tiket dikunci dengan `SELECT ... FOR UPDATE` supaya dua pembeli tidak mendapat tiket terakhir yang sama. Kategori dikunci berurutan menurut id agar tidak terjadi deadlock. Harga diambil dari database.
 
@@ -399,7 +399,7 @@ $db->query('UPDATE ticket_categories SET reserved_qty = GREATEST(reserved_qty - 
 
 ![Kedaluwarsa otomatis lewat perintah spark](docs/images/92-terminal-expire.png)
 
-### 4.6 Pembayaran (FR-036 sampai FR-044)
+### 5.6 Pembayaran (FR-036 sampai FR-044)
 
 Customer memilih metode: Virtual Account, QRIS, E-Wallet, Transfer Bank, atau Konfirmasi Manual. Empat metode pertama diarahkan ke simulator payment gateway buatan sendiri di `/gateway/{referensi}`. Simulator memanggil `POST /webhooks/payment` di server yang sama dengan tanda tangan HMAC, seperti gateway sungguhan. Konfirmasi Manual menunggu verifikasi admin.
 
@@ -465,7 +465,7 @@ $db->query('UPDATE ticket_categories SET reserved_qty = GREATEST(reserved_qty - 
 
 ![Refund manual](docs/images/47-refund-berhasil.png)
 
-### 4.7 E-Ticket (FR-045 sampai FR-051)
+### 5.7 E-Ticket (FR-045 sampai FR-051)
 
 E-ticket terbit otomatis setelah pembayaran lunas, satu per peserta. Kode tiket berbentuk `TKT-XXXXXXXXXX`. QR Code berisi token acak 32 karakter heksadesimal, bukan nomor urut, sehingga tidak bisa ditebak. Customer melihat tiket di halaman "Tiket Saya" dan mengunduhnya sebagai PDF.
 
@@ -487,7 +487,7 @@ function token_qr()
 
 ![Data e-tiket (admin)](docs/images/45-admin-etiket.png)
 
-### 4.8 Check-in Petugas (FR-052 sampai FR-060)
+### 5.8 Check-in Petugas (FR-052 sampai FR-060)
 
 Petugas memilih acara yang ditugaskan kepadanya, lalu memindai QR Code dengan kamera atau mengetik kode secara manual. Hasil ditampilkan dengan warna: hijau (berhasil), kuning (sudah dipakai), merah (tidak valid, acara lain, belum dibayar, dibatalkan). Check-in bersifat atomik: perubahan status hanya berhasil bila tiket masih `valid`, sehingga dua petugas yang memindai tiket yang sama bersamaan tidak akan sama-sama lolos.
 
@@ -525,7 +525,7 @@ Kamera hanya dapat dipakai lewat `localhost` atau HTTPS (aturan browser). Input 
 
 ![Rekap kehadiran (admin)](docs/images/46-admin-kehadiran.png)
 
-### 4.9 Laporan dan Dashboard (FR-061 sampai FR-068)
+### 5.9 Laporan dan Dashboard (FR-061 sampai FR-068)
 
 Ada tujuh laporan: Daftar Acara, Penjualan Tiket, Transaksi Pembayaran, Pendapatan per Acara, Penjualan per Kategori Tiket, Daftar Peserta, dan Kehadiran Peserta. Semuanya dapat difilter menurut acara dan rentang tanggal, ditampilkan di web, serta diunduh sebagai PDF atau Excel. Pada file Excel, sel teks yang diawali `=`, `+`, `-`, atau `@` diberi tanda kutip di depan agar tidak dibaca sebagai rumus (mencegah formula injection). Dashboard menampilkan ringkasan angka dan tiga grafik. Organizer hanya melihat data acaranya.
 
@@ -556,7 +556,7 @@ $sel->setValueExplicit($teks, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRI
 
 ![Organizer membuka halaman khusus admin: 403](docs/images/63-organizer-akses-ditolak.png)
 
-## 5. Hak Akses per Peran
+## 6. Hak Akses per Peran
 
 | Fitur | Tamu | Customer | Officer | Organizer | Admin |
 | --- | --- | --- | --- | --- | --- |
@@ -576,7 +576,7 @@ $sel->setValueExplicit($teks, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRI
 
 Aturan ini diterapkan di server lewat filter `auth` dan `role`, serta pengecekan kepemilikan data di controller. Menyembunyikan menu saja tidak dianggap cukup.
 
-## 6. Keamanan
+## 7. Keamanan
 
 | Ancaman | Mitigasi di TIKETIN |
 | --- | --- |
@@ -597,7 +597,7 @@ Aturan ini diterapkan di server lewat filter `auth` dan `role`, serta pengecekan
 
 Selain itu, filter `secureheaders` dan `invalidchars` aktif, dan debug toolbar dimatikan.
 
-## 7. Pengujian
+## 8. Pengujian
 
 Ada 58 tes PHPUnit (297 assertion) yang berjalan pada database terpisah `db_tiketin_test`. Selain itu, 25 langkah uji alur di browser dengan Playwright menghasilkan gambar di dokumen ini. Semuanya lulus.
 
@@ -656,7 +656,7 @@ Ada 58 tes PHPUnit (297 assertion) yang berjalan pada database terpisah `db_tike
 
 ![Daftar rute dan filternya](docs/images/90-terminal-spark-routes.png)
 
-## 8. Pemetaan Kebutuhan PRD
+## 9. Pemetaan Kebutuhan PRD
 
 | Kebutuhan | Status | Keterangan |
 | --- | --- | --- |
@@ -689,7 +689,7 @@ Ada 58 tes PHPUnit (297 assertion) yang berjalan pada database terpisah `db_tike
 | NFR-014 Backup terjadwal | Belum | Urusan operasional, di luar lingkup tugas |
 | NFR-015 Audit | Terpenuhi | Tabel `activity_logs` dan `payment_logs` |
 
-## 9. Pembagian Tugas
+## 10. Pembagian Tugas
 
 | Nama | Tanggung Jawab | Kontribusi |
 | --- | --- | --- |
@@ -697,7 +697,7 @@ Ada 58 tes PHPUnit (297 assertion) yang berjalan pada database terpisah `db_tike
 | Mayandra Suhaira Frisiandi | `<diisi kelompok>` | `<diisi kelompok>` |
 | Hidayah Nur Septiani | `<diisi kelompok>` | `<diisi kelompok>` |
 
-## 10. Catatan Implementasi
+## 11. Catatan Implementasi
 
 **Keputusan yang berbeda dari PRD.** Bila PRD dan permintaan kelompok bertentangan, permintaan kelompok yang dipakai.
 
@@ -719,7 +719,7 @@ Ada 58 tes PHPUnit (297 assertion) yang berjalan pada database terpisah `db_tike
 - Kamera pemindai hanya berfungsi di `localhost` atau HTTPS. Pada pengujian otomatis dipakai kamera palsu bawaan Chromium.
 - Gambar terminal dibuat dari keluaran perintah yang benar-benar dijalankan (`e2e/terminal/`), lalu dirender menjadi PNG. Gambar isi Excel dirender dari berkas `.xlsx` hasil unduhan.
 
-## 11. Kendala dan Solusi
+### Kendala dan Solusi
 
 | Kendala | Solusi |
 | --- | --- |

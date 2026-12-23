@@ -27,6 +27,6 @@
     <div class="row g-4">
         <?php foreach ($acara as $e): ?><div class="col-md-6 col-lg-4"><?= view('partials/event_card', ['e' => $e]) ?></div><?php endforeach ?>
     </div>
-    <div class="mt-4"><?= $pager->links('default', 'default_full') ?></div>
+    <div class="mt-4"><?= $pager->links('default', 'bootstrap_full') ?></div>
 </div>
 <?= $this->endSection() ?>

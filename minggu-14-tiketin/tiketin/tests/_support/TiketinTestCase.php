@@ -48,7 +48,7 @@ abstract class TiketinTestCase extends CIUnitTestCase
             });
         }
 
-        return $this->panggilDasar($method, $path, $params);
+        return $this->panggilDasar(strtoupper($method), $path, $params);
     }
 
     // buat pengguna langsung di database (password: Password123)

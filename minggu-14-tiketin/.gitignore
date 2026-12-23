@@ -23,3 +23,5 @@ test-results/
 playwright-report/
 .phpunit.cache/
 *.log
+e2e/tmp/
+e2e/terminal/

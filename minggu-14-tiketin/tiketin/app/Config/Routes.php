@@ -81,7 +81,8 @@ $routes->group('admin', ['filter' => 'role:admin,organizer', 'namespace' => 'App
 
     // laporan
     $routes->get('reports', 'ReportController::index');
-    $routes->get('reports/(pdf|xlsx)', 'ReportController::download/$1');
+    $routes->get('reports/pdf', 'ReportController::download/pdf');
+    $routes->get('reports/xlsx', 'ReportController::download/xlsx');
 
     // kategori tiket per acara
     $routes->get('events/(:num)/tickets/new', 'TicketController::new/$1');

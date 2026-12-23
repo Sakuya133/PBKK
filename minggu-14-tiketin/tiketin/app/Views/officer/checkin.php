@@ -68,6 +68,30 @@
     var hasil = document.getElementById('hasil');
     var sibuk = false, terakhirKode = '', terakhirWaktu = 0, pemindai = null;
 
+    // tambah satu baris di daftar riwayat (berhasil atau ditolak)
+    function tambahRiwayat(d) {
+        var daftar = document.getElementById('riwayat');
+        var kosong = daftar.querySelector('.text-muted');
+        if (kosong) { kosong.remove(); }
+        var li = document.createElement('li');
+        li.className = 'd-flex justify-content-between border-bottom py-1';
+        var kiri = document.createElement('span');
+        kiri.textContent = d.tiket.nama + ' ';
+        var kode = document.createElement('code');
+        kode.textContent = d.tiket.kode;
+        kiri.appendChild(kode);
+        var kanan = document.createElement('span');
+        var lencana = document.createElement('span');
+        lencana.className = 'badge ' + (d.warna === 'hijau' ? 'text-bg-success' : 'text-bg-danger');
+        lencana.textContent = d.warna === 'hijau' ? 'Berhasil' : 'Ditolak';
+        var jam = new Date();
+        kanan.appendChild(lencana);
+        kanan.appendChild(document.createTextNode(' ' + ('0' + jam.getHours()).slice(-2) + ':' + ('0' + jam.getMinutes()).slice(-2)));
+        li.appendChild(kiri);
+        li.appendChild(kanan);
+        daftar.insertBefore(li, daftar.firstChild);
+    }
+
     // tampilkan hasil dari server (hijau, kuning, merah)
     function tampil(d) {
         hasil.className = 'hasil-scan hasil-' + d.warna;
@@ -81,6 +105,7 @@
             box.textContent = d.tiket.nama + ' | ' + d.tiket.kategori + ' | ' + d.tiket.kode;
             hasil.appendChild(box);
         }
+        if (d.tiket) { tambahRiwayat(d); }
         if (d.ringkas) {
             document.getElementById('jml-masuk').textContent = d.ringkas.masuk;
             document.getElementById('jml-total').textContent = d.ringkas.total;

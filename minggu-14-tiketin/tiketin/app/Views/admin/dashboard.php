@@ -50,6 +50,7 @@
     var marun = '#7a1f2b', emas = '#c9a227', palet = ['#7a1f2b', '#c9a227', '#a8551f', '#561520', '#d9a79b', '#6b5a5c'];
     Chart.defaults.font.family = 'Poppins, sans-serif';
     Chart.defaults.color = '#6b5a5c';
+    Chart.defaults.animation = false;
     var rp = function (v) { return 'Rp' + Number(v).toLocaleString('id-ID'); };
     var warnaStatus = { paid: '#1e7a46', pending: '#c9a227', expired: '#8a7b7d', cancelled: '#561520', refunded: '#a8551f' };
 
@@ -64,7 +65,8 @@
     new Chart(document.getElementById('g-acara'), { type: 'bar',
         data: { labels: g.acara.label, datasets: [{ label: 'Pendapatan', data: g.acara.data, backgroundColor: palet }] },
         options: { maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return rp(c.parsed.x); } } } },
-                   scales: { x: { beginAtZero: true, ticks: { callback: function (v) { return rp(v); } } } } } });
+                   scales: { x: { beginAtZero: true, ticks: { callback: function (v) { return rp(v); } } },
+                            y: { ticks: { callback: function (v) { var s = this.getLabelForValue(v); return s.length > 26 ? s.slice(0, 25) + '...' : s; } } } } } });
 })();
 </script>
 <?= $this->endSection() ?>

@@ -23,7 +23,7 @@
             </tbody>
         </table>
     </div>
-    <div class="mt-3"><?= $pager->links('default', 'default_full') ?></div>
+    <div class="mt-3"><?= $pager->links('default', 'bootstrap_full') ?></div>
     <?php endif ?>
 </div>
 <?= $this->endSection() ?>

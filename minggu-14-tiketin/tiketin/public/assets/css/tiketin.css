@@ -19,10 +19,14 @@
   --bs-body-color: var(--tinta);
   --bs-body-bg: var(--krem);
   --bs-link-color: var(--marun);
+  --bs-link-color-rgb: 122, 31, 43;
   --bs-link-hover-color: var(--marun-tua);
+  --bs-link-hover-color-rgb: 86, 21, 32;
+  --bs-code-color: var(--marun-muda);
   --bs-border-color: var(--garis);
 }
-body { background: var(--krem); color: var(--tinta); }
+body { background: var(--krem); color: var(--tinta); min-height: 100vh; display: flex; flex-direction: column; }
+main#konten { flex: 1 0 auto; }
 h1, h2, h3, h4, h5 { font-weight: 600; color: var(--marun-tua); }
 a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .text-muted, .text-body-secondary { color: var(--abu) !important; }
@@ -52,7 +56,7 @@ a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .hero h1 { color: #fff; font-weight: 700; }
 .hero .lead { color: #f3dfc0; }
 .hero-search { background: #fff; border-radius: .9rem; padding: .6rem; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
-.section { padding: 2.5rem 0; }
+.section { padding-top: 2.5rem; padding-bottom: 2.5rem; }
 .section-title { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.25rem; }
 .page-head { padding: 1.75rem 0 1rem; }
 .page-head h1 { font-size: 1.6rem; margin: 0; }
@@ -135,7 +139,8 @@ a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
 /* hasil scan petugas */
 .scan-wrap { max-width: 640px; margin: 0 auto; }
-#pemindai { width: 100%; max-width: 420px; margin: 0 auto; border-radius: .8rem; overflow: hidden; background: #000; min-height: 80px; }
+#pemindai { width: 100%; max-width: 420px; margin: 0 auto; border-radius: .8rem; overflow: hidden; background: transparent; }
+#pemindai:empty::before { content: 'Kamera belum menyala'; display: flex; align-items: center; justify-content: center; height: 110px; border: 2px dashed var(--garis); border-radius: .8rem; color: var(--abu); font-size: .9rem; }
 .hasil-scan { border-radius: 1rem; padding: 1.1rem 1.25rem; color: #fff; margin-top: 1rem; border: 3px solid transparent; }
 .hasil-scan h2 { color: #fff; font-size: 1.5rem; margin: 0 0 .25rem; }
 .hasil-scan .info { background: rgba(255,255,255,.18); border-radius: .6rem; padding: .6rem .8rem; margin-top: .6rem; font-size: .95rem; }
@@ -150,7 +155,7 @@ a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .metode { border: 2px solid var(--garis); border-radius: .7rem; padding: .7rem .9rem; background: #fff; display: flex; align-items: center; gap: .6rem; cursor: pointer; }
 .metode:has(input:checked) { border-color: var(--marun); background: #fdf1ef; }
 .gateway-box { max-width: 520px; margin: 2rem auto; }
-.gateway-head { background: #26303b; color: #fff; padding: 1rem 1.25rem; border-radius: .9rem .9rem 0 0; display: flex; justify-content: space-between; align-items: center; }
+.gateway-head { background: #26303b; color: #fff; padding: 1rem 1.25rem; border-radius: .9rem .9rem 0 0; display: flex; justify-content: flex-start; align-items: center; }
 .gateway-body { background: #fff; border: 1px solid #cfd6dd; border-top: 0; border-radius: 0 0 .9rem .9rem; padding: 1.25rem; }
 
 .footer { background: var(--marun-tua); color: #f3dfc0; padding: 1.75rem 0; margin-top: 3rem; border-top: 3px solid var(--emas); font-size: .9rem; }

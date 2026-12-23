@@ -41,7 +41,7 @@ class TicketController extends BaseController
         $opsi->set('defaultFont', 'DejaVu Sans');
         $pdf = new Dompdf($opsi);
         $pdf->loadHtml($html);
-        $pdf->setPaper([0, 0, 595.28, 290], 'portrait'); // selebar A5, setinggi kartu
+        $pdf->setPaper([0, 0, 595.28, 245], 'portrait'); // selebar A5, setinggi kartu
         $pdf->render();
         catat_log('tiket_unduh', 'Mengunduh PDF tiket ' . $kode);
 

@@ -92,7 +92,8 @@ def render(berkas, judul, kategori, kota, tanggal, nomor):
     for baris in wrap(d, judul, fj, x1 - 300 - x0 - 110)[:3]:
         d.text((x0 + 50, y), baris, font=fj, fill=(60, 12, 22))
         y += 72
-    d.text((x0 + 50, y1 - 84), f'{kota}  |  {tanggal}', font=fs, fill=(90, 70, 70))
+    # tanggal sengaja tidak dicetak di poster: data acara berubah, poster tidak
+    d.text((x0 + 50, y1 - 84), kota, font=fs, fill=(90, 70, 70))
     # bagian kanan: cap TIKETIN
     cx = x1 - 150
     d.ellipse((cx - 70, 270, cx + 70, 410), outline=EMAS, width=6)

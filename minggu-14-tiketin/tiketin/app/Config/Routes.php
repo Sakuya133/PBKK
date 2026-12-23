@@ -42,6 +42,12 @@ $routes->group('customer', ['filter' => 'role:customer', 'namespace' => 'App\Con
     $routes->get('tickets/(:segment)', 'TicketController::show/$1');
 });
 
+// ---------- petugas check-in (officer, organizer acaranya, admin) ----------
+$routes->group('officer', ['filter' => 'role:officer,organizer,admin', 'namespace' => 'App\Controllers\Officer'], static function ($routes) {
+    $routes->get('checkin', 'CheckinController::index');
+    $routes->post('checkin/scan', 'CheckinController::scan');
+});
+
 // ---------- simulator gateway (untuk demo) ----------
 $routes->group('gateway', ['filter' => 'role:customer'], static function ($routes) {
     $routes->get('(:segment)', 'GatewayController::show/$1');

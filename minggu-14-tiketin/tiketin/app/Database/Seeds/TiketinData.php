@@ -111,6 +111,14 @@ class TiketinData
                 'petugas' => ['officer1@tiketin.test'],
             ],
             [
+                'slug' => 'workshop-dasar-data-science', 'nama' => 'Workshop Dasar Data Science', 'kategori' => 2,
+                'organizer' => 'organizer2@tiketin.test', 'hari' => -5, 'mulai' => '09:00', 'selesai' => '15:00',
+                'tempat' => 'Laboratorium Komputer Gedung B', 'alamat' => 'Jl. Teknik Kimia No. 3, Surabaya', 'kota' => 'Surabaya', 'status' => 'published',
+                'deskripsi' => "Workshop satu hari pengenalan analisis data dengan Python: membersihkan data, visualisasi, dan model sederhana. Acara ini sudah selesai.",
+                'tiket' => [['Peserta', 100000, 40, 5, -35, -6]],
+                'petugas' => ['officer1@tiketin.test'],
+            ],
+            [
                 'slug' => 'malam-musik-akustik-pelabuhan', 'nama' => 'Malam Musik Akustik Pelabuhan', 'kategori' => 1,
                 'organizer' => 'organizer1@tiketin.test', 'hari' => 60, 'mulai' => '19:30', 'selesai' => '22:30',
                 'tempat' => 'Dermaga Losari', 'alamat' => 'Jl. Penghibur, Makassar', 'kota' => 'Makassar', 'status' => 'draft',

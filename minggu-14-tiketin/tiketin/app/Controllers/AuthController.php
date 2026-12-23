@@ -68,7 +68,7 @@ class AuthController extends BaseController
         ]);
         catat_log('login', 'Login berhasil sebagai ' . $role['role_name'], (int) $user['id']);
 
-        return redirect()->to($next !== '' ? site_url(ltrim($next, '/')) : halaman_awal($role['role_name']));
+        return redirect()->to($next !== '' ? site_url(ltrim($next, '/')) : halaman_awal($role['role_name']))->with('success', 'Berhasil masuk.');
     }
 
     // tampilkan halaman register

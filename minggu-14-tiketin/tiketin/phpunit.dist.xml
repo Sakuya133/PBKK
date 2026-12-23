@@ -11,14 +11,6 @@
     failOnWarning="true"
     cacheDirectory="build/.phpunit.cache"
 >
-    <coverage pathCoverage="false" ignoreDeprecatedCodeUnits="true">
-        <report>
-            <clover outputFile="build/logs/clover.xml"/>
-            <html outputDirectory="build/logs/html"/>
-            <php outputFile="build/logs/coverage.serialized"/>
-            <text outputFile="php://stdout" showUncoveredFiles="false"/>
-        </report>
-    </coverage>
 
     <testsuites>
         <testsuite name="App">
@@ -27,9 +19,7 @@
     </testsuites>
 
     <logging>
-        <testdoxHtml outputFile="build/logs/testdox.html"/>
         <testdoxText outputFile="build/logs/testdox.txt"/>
-        <junit outputFile="build/logs/logfile.xml"/>
     </logging>
 
     <source>
@@ -44,6 +34,7 @@
 
     <php>
         <server name="app.baseURL" value="http://example.com/"/>
+        <server name="CI_ENVIRONMENT" value="testing"/>
         <server name="CODEIGNITER_SCREAM_DEPRECATIONS" value="0"/>
         <!-- Directory containing phpunit.xml -->
         <const name="HOMEPATH" value="./"/>

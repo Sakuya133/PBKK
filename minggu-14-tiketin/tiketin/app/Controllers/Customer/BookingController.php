@@ -106,8 +106,14 @@ class BookingController extends BaseController
 
                 return redirect()->to(site_url('events/' . $slug))->with('error', 'Kategori tiket tidak ditemukan.');
             }
-            // cek tiket sedang dijual
-            if (status_penjualan($tiket) !== 'dijual') {
+            // cek tiket sedang dijual (habis dibedakan dari tidak dijual)
+            $statusJual = status_penjualan($tiket);
+            if ($statusJual === 'habis') {
+                $db->transRollback();
+
+                return redirect()->to(site_url('events/' . $slug))->with('error', 'Tiket ' . $tiket['ticket_name'] . ' sudah habis.');
+            }
+            if ($statusJual !== 'dijual') {
                 $db->transRollback();
 
                 return redirect()->to(site_url('events/' . $slug))->with('error', 'Tiket ' . $tiket['ticket_name'] . ' sedang tidak dijual.');
@@ -257,6 +263,10 @@ class BookingController extends BaseController
             $tiket = db_connect()->table('ticket_categories')->where('id', $id)->where('event_id', $event['id'])->get()->getRowArray();
             if ($tiket === null) {
                 $galat[] = 'Kategori tiket tidak ditemukan.';
+                continue;
+            }
+            if (status_penjualan($tiket) === 'habis') {
+                $galat[] = 'Tiket ' . $tiket['ticket_name'] . ' sudah habis.';
                 continue;
             }
             if (status_penjualan($tiket) !== 'dijual') {

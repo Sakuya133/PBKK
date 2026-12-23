@@ -158,6 +158,7 @@ View memakai layout panel admin ShopEase dari Minggu 11 (tema hijau tua dan cora
 Form tambah berisi Nama Produk, Kategori (opsi "Pilih Kategori"), Deskripsi, Harga (`min=0 step=0.01`), Stok (`min=0`, default 0), Status Produk, dan Gambar Produk `images[]` (`accept image/jpeg,image/png,image/webp`, `multiple`) dengan teks "Format JPG, PNG, WEBP. Maksimal 2 MB per gambar.", tombol "Simpan Produk" dan "Kembali". Form edit memakai tombol "Update Produk" dan menampilkan gambar yang sudah tersimpan.
 
 ![Form tambah produk](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p02-form-tambah-produk.png)
+
 ![Form edit produk](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p05-form-edit-produk.png)
 
 ### Tahap 7 — Kategori
@@ -165,6 +166,7 @@ Form tambah berisi Nama Produk, Kategori (opsi "Pilih Kategori"), Deskripsi, Har
 Form kategori memakai tombol "Simpan Kategori". Daftar kategori menampilkan jumlah produk per kategori.
 
 ![Daftar kategori](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/k01-daftar-kategori.png)
+
 ![Form tambah kategori](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/k02-form-tambah-kategori.png)
 
 ### Tahap 8 — Pengujian
@@ -208,8 +210,11 @@ Wildcard LIKE (`%`, `_`) dari kata kunci di-escape oleh `ProductModel::escapeLik
 Banyak gambar per produk (maksimal 5 per pengiriman dan 10 per produk), gambar utama, hapus gambar tertentu, dan pratinjau sebelum unggah (JavaScript `URL.createObjectURL`, ukuran dan nama berkas tampil, peringatan jika lebih dari 2 MB).
 
 ![Pratinjau sebelum unggah](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/g01-pratinjau-gambar.png)
+
 ![Galeri produk](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/g02-galeri-produk.png)
+
 ![Ganti gambar utama dan urutan](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/g03-gambar-utama-dan-urutan.png)
+
 ![Hapus gambar utama](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/g04-hapus-gambar-utama.png)
 
 Aturan gambar utama: gambar pertama produk baru otomatis `is_primary = 1`. "Jadikan utama" mereset gambar lain dalam transaksi. Jika gambar utama dihapus, gambar berikutnya menjadi utama. Selalu tepat satu gambar utama selama produk punya gambar.
@@ -219,6 +224,7 @@ Aturan gambar utama: gambar pertama produk baru otomatis `is_primary = 1`. "Jadi
 Halaman inventori menampilkan produk stok habis (0) dan stok rendah (1 sampai 5). Stok diubah lewat form mutasi (tambahan A). Badge "Habis" dan "Stok N" tampil di daftar produk.
 
 ![Inventori](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/i01-inventori.png)
+
 ![Mutasi masuk](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/i02-mutasi-masuk.png)
 
 ### 6.4 Dashboard Product
@@ -236,7 +242,9 @@ Semua bagian ini tambahan di luar HOL.
 Tabel `stock_movements` (`id_movement`, `id_product`, `type` in/out/adjustment, `qty`, `stock_before`, `stock_after`, `reason`, `id_user`, `created_at`). Halaman inventori per produk berisi form (jenis, jumlah, alasan wajib) dan riwayat dengan filter jenis dan tanggal. Stok awal produk baru tercatat sebagai `in` dengan alasan "Stok awal". Perubahan stok lewat form edit produk tercatat otomatis sebagai `adjustment` dengan alasan "Edit produk".
 
 ![Riwayat dengan filter](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/i04-riwayat-filter.png)
+
 ![Adjustment dari edit produk](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/i05-adjustment-dari-edit.png)
+
 ![Isi stock_movements](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/t05-stock-movements.png)
 
 **Mengapa stok lewat mutasi, bukan sekadar `UPDATE products SET stock`.** Angka stok yang ditimpa tidak menjawab "kenapa stok ini 3?" atau "siapa yang mengubahnya?". Dengan mutasi, setiap perubahan punya jenis, jumlah, nilai sebelum dan sesudah, alasan, pelaku, dan waktu, sehingga selisih stok bisa ditelusuri. Kolom `products.stock` tetap ada sebagai angka saat ini (sesuai HOL) supaya daftar cepat dibaca.
@@ -274,8 +282,11 @@ Tombol "Ekspor CSV" mengunduh produk sesuai filter yang sedang aktif. Sel yang d
 Produk `tidak_tersedia` atau yang sudah di-soft delete tidak tampil dan halaman detailnya 404. Detail produk menampilkan galeri (klik miniatur mengganti gambar). Label "Stok terbatas" muncul bila stok 5 atau kurang, dan "Habis" bila 0 dengan tombol keranjang dinonaktifkan.
 
 ![Katalog](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/c01-katalog.png)
+
 ![Detail dengan galeri](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/c02-detail-galeri.png)
+
 ![Stok habis](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/c03-detail-stok-habis.png)
+
 ![Tampilan seluler 390 px](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/c04-detail-seluler.png)
 
 ## 8. Hak Akses per Aksi
@@ -294,8 +305,11 @@ Produk `tidak_tersedia` atau yang sudah di-soft delete tidak tampil dan halaman 
 Operator tidak melihat tombol Hapus, tetapi itu bukan pengamannya: permintaan POST langsung ke `admin/products/delete/1` oleh operator ditolak di route (`auth:admin`), dan ada tes yang membuktikannya. Tamu diarahkan ke halaman login, role yang salah diarahkan ke beranda dengan pesan "Kamu tidak punya akses ke halaman itu.".
 
 ![Customer ditolak](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/h01-customer-ditolak.png)
+
 ![Operator: daftar produk](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/h02-operator-daftar-produk.png)
+
 ![Operator hanya melihat kategori](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/h03a-operator-kategori-lihat.png)
+
 ![Operator tidak boleh mengubah kategori](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/h03-operator-ubah-kategori-ditolak.png)
 
 ## 9. Catatan Teknis dan Keamanan
@@ -342,16 +356,56 @@ Nomor dan nama sama dengan HOL. Dijalankan lewat PHPUnit (`ProductHolTest`) dan 
 
 | No | Skenario | Diharapkan | Hasil | Bukti |
 |---|---|---|---|---|
-| 1 | Tambah kategori | Data tersimpan | Lulus. Flash "Kategori berhasil ditambahkan." | ![k03](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/k03-kategori-tersimpan.png) |
-| 2 | Tambah produk | Data tersimpan | Lulus. Flash "Produk berhasil ditambahkan." | ![p04](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p04-produk-tersimpan.png) |
-| 3 | Produk tanpa kategori | Ditolak | Lulus. "Kategori wajib dipilih." dan input lama tetap | ![p03](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p03-produk-tanpa-kategori-ditolak.png) |
-| 4 | Edit produk | Data berubah | Lulus. Nama dan harga berubah | ![p06](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p06-produk-diperbarui.png) |
-| 5 | Hapus produk | Data terhapus | Lulus. Hilang dari daftar (soft delete) | ![p07](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p07-produk-dihapus.png) |
-| 6 | Upload gambar | File tersimpan | Lulus. Berkas dan thumbnail ada di disk, nama acak, gambar pertama menjadi utama | ![g02](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/g02-galeri-produk.png) |
-| 7 | Tambah produk dengan stok 0 | Data tersimpan | Lulus. Badge "Habis" | ![p09](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p09-produk-stok-nol.png) |
-| 8 | Hapus kategori yang masih digunakan | Ditolak | Lulus. "Kategori masih memiliki produk." | ![k04](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/k04-hapus-kategori-ditolak.png) |
-| 9 | Customer membuka halaman Admin | Akses ditolak | Lulus. Dialihkan ke beranda dengan pesan akses | ![h01](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/h01-customer-ditolak.png) |
-| 10 | Operator membuka halaman produk | Akses diizinkan | Lulus. Daftar tampil tanpa tombol Hapus | ![h02](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/h02-operator-daftar-produk.png) |
+| 1 | Tambah kategori | Data tersimpan | Lulus. Flash "Kategori berhasil ditambahkan." | Gambar k03 |
+| 2 | Tambah produk | Data tersimpan | Lulus. Flash "Produk berhasil ditambahkan." | Gambar p04 |
+| 3 | Produk tanpa kategori | Ditolak | Lulus. "Kategori wajib dipilih." dan input lama tetap | Gambar p03 |
+| 4 | Edit produk | Data berubah | Lulus. Nama dan harga berubah | Gambar p06 |
+| 5 | Hapus produk | Data terhapus | Lulus. Hilang dari daftar (soft delete) | Gambar p07 |
+| 6 | Upload gambar | File tersimpan | Lulus. Berkas dan thumbnail ada di disk, nama acak, gambar pertama menjadi utama | Gambar g02 |
+| 7 | Tambah produk dengan stok 0 | Data tersimpan | Lulus. Badge "Habis" | Gambar p09 |
+| 8 | Hapus kategori yang masih digunakan | Ditolak | Lulus. "Kategori masih memiliki produk." | Gambar k04 |
+| 9 | Customer membuka halaman Admin | Akses ditolak | Lulus. Dialihkan ke beranda dengan pesan akses | Gambar h01 |
+| 10 | Operator membuka halaman produk | Akses diizinkan | Lulus. Daftar tampil tanpa tombol Hapus | Gambar h02 |
+
+Skenario 1 (k03)
+
+![k03](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/k03-kategori-tersimpan.png)
+
+Skenario 2 (p04)
+
+![p04](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p04-produk-tersimpan.png)
+
+Skenario 3 (p03)
+
+![p03](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p03-produk-tanpa-kategori-ditolak.png)
+
+Skenario 4 (p06)
+
+![p06](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p06-produk-diperbarui.png)
+
+Skenario 5 (p07)
+
+![p07](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p07-produk-dihapus.png)
+
+Skenario 6 (g02)
+
+![g02](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/g02-galeri-produk.png)
+
+Skenario 7 (p09)
+
+![p09](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/p09-produk-stok-nol.png)
+
+Skenario 8 (k04)
+
+![k04](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/k04-hapus-kategori-ditolak.png)
+
+Skenario 9 (h01)
+
+![h01](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/h01-customer-ditolak.png)
+
+Skenario 10 (h02)
+
+![h02](https://raw.githubusercontent.com/Sakuya133/PBKK/master/minggu-12-ci4-product/docs/images/h02-operator-daftar-produk.png)
 
 Skenario 5 memakai soft delete: baris tetap ada dengan `deleted_at` terisi dan berkas gambar dihapus saat Hapus Permanen. Skenario 6 juga diverifikasi lewat database:
 

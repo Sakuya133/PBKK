@@ -322,3 +322,14 @@ function slug_unik($nama, $idAbaikan = 0)
 
     return $slug;
 }
+
+// batasi query ke acara yang boleh dilihat: admin semua, organizer hanya acaranya sendiri
+function batasi_event($builder, $kolom)
+{
+    $ids = event_boleh_diakses();
+    if ($ids !== null) {
+        $builder->whereIn($kolom, $ids ?: [0]);
+    }
+
+    return $builder;
+}

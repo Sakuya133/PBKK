@@ -72,6 +72,17 @@ $routes->group('admin', ['filter' => 'role:admin,organizer', 'namespace' => 'App
     $routes->post('events/(:num)/officers', 'EventController::assignOfficer/$1');
     $routes->post('events/(:num)/officers/(:num)/remove', 'EventController::removeOfficer/$1/$2');
 
+    // booking, pembayaran, e-tiket, kehadiran (organizer dibatasi ke acaranya lewat batasi_event())
+    $routes->get('bookings', 'BookingController::index');
+    $routes->get('bookings/(:segment)', 'BookingController::show/$1');
+    $routes->get('payments', 'PaymentController::index');
+    $routes->get('etickets', 'ETicketController::index');
+    $routes->get('checkins', 'AttendanceController::index');
+
+    // laporan
+    $routes->get('reports', 'ReportController::index');
+    $routes->get('reports/(pdf|xlsx)', 'ReportController::download/$1');
+
     // kategori tiket per acara
     $routes->get('events/(:num)/tickets/new', 'TicketController::new/$1');
     $routes->post('events/(:num)/tickets/create', 'TicketController::create/$1');
@@ -91,6 +102,10 @@ $routes->group('admin', ['filter' => 'role:admin', 'namespace' => 'App\Controlle
     $routes->post('users/toggle/(:num)', 'UserController::toggle/$1');
     $routes->post('users/delete/(:num)', 'UserController::delete/$1');
     $routes->get('activity-logs', 'ActivityLogController::index');
+
+    // refund dan verifikasi pembayaran manual
+    $routes->post('bookings/(:segment)/refund', 'BookingController::refund/$1');
+    $routes->post('payments/verify/(:num)', 'PaymentController::verify/$1');
 
     // kategori acara
     $routes->get('event-categories', 'EventCategoryController::index');

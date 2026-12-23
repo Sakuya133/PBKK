@@ -300,3 +300,22 @@ function menu_aktif($awalan)
 
     return strpos($uri, $awalan) === 0 ? 'active' : '';
 }
+
+// slug unik untuk acara: nama-acara, bila sudah ada jadi nama-acara-2, nama-acara-3, dst.
+function slug_unik($nama, $idAbaikan = 0)
+{
+    $dasar = url_title($nama, '-', true);
+    if ($dasar === '') {
+        $dasar = 'acara';
+    }
+    $dasar = mb_substr($dasar, 0, 170);
+    $slug  = $dasar;
+    $urut  = 2;
+    // hitung juga acara yang sudah dihapus, karena kolom slug bersifat UNIQUE
+    while (db_connect()->table('events')->where('slug', $slug)->where('id !=', (int) $idAbaikan)->countAllResults() > 0) {
+        $slug = $dasar . '-' . $urut;
+        $urut++;
+    }
+
+    return $slug;
+}

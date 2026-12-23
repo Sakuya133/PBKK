@@ -11,9 +11,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call('RoleSeeder');
         $this->call('UserSeeder');
-        // acara dan transaksi contoh ditambahkan di SampleDataSeeder
-        if (class_exists(\App\Database\Seeds\SampleDataSeeder::class)) {
-            $this->call('SampleDataSeeder');
+        $this->call('EventSeeder');
+        // transaksi contoh (lunas, pending, kedaluwarsa, check-in) ditambahkan di TransactionSeeder
+        if (class_exists(\App\Database\Seeds\TransactionSeeder::class)) {
+            $this->call('TransactionSeeder');
         }
     }
 }

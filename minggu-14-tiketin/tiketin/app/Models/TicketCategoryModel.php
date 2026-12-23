@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class TicketCategoryModel extends Model
+{
+    protected $table         = 'ticket_categories';
+    protected $primaryKey    = 'id';
+    protected $returnType    = 'array';
+    protected $allowedFields = ['event_id', 'ticket_name', 'price', 'quota', 'reserved_qty', 'sold_qty', 'max_per_order', 'sale_start', 'sale_end', 'status'];
+    protected $useTimestamps = true;
+}

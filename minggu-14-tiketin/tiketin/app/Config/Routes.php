@@ -7,6 +7,12 @@ use CodeIgniter\Router\RouteCollection;
 // ---------- publik ----------
 $routes->get('/', 'HomeController::index');
 
+$routes->get('events', 'EventController::index');
+$routes->get('events/(:segment)', 'EventController::show/$1');
+
+// callback payment gateway (dikecualikan dari CSRF di Config\Filters, diamankan dengan tanda tangan HMAC)
+$routes->post('webhooks/payment', 'WebhookController::payment');
+
 // ---------- autentikasi ----------
 $routes->get('login', 'AuthController::login');
 $routes->post('auth/login', 'AuthController::processLogin');
@@ -19,6 +25,25 @@ $routes->group('profile', ['filter' => 'auth'], static function ($routes) {
     $routes->get('/', 'ProfileController::index');
     $routes->post('/', 'ProfileController::update');
     $routes->post('password', 'ProfileController::password');
+});
+
+// ---------- customer ----------
+$routes->group('customer', ['filter' => 'role:customer', 'namespace' => 'App\Controllers\Customer'], static function ($routes) {
+    $routes->get('dashboard', 'DashboardController::index');
+    $routes->get('checkout/(:segment)', 'BookingController::checkout/$1');
+    $routes->post('bookings', 'BookingController::store');
+    $routes->get('bookings', 'BookingController::index');
+    $routes->get('bookings/(:segment)', 'BookingController::show/$1');
+    $routes->post('bookings/(:segment)/cancel', 'BookingController::cancel/$1');
+    $routes->post('bookings/(:segment)/pay', 'PaymentController::pay/$1');
+    $routes->get('payments', 'PaymentController::index');
+});
+
+// ---------- simulator gateway (untuk demo) ----------
+$routes->group('gateway', ['filter' => 'role:customer'], static function ($routes) {
+    $routes->get('(:segment)', 'GatewayController::show/$1');
+    $routes->post('(:segment)/pay', 'GatewayController::pay/$1');
+    $routes->post('(:segment)/fail', 'GatewayController::fail/$1');
 });
 
 // ---------- panel pengelola: admin dan organizer ----------

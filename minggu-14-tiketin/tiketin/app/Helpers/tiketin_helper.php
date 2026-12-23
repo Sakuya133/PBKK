@@ -75,12 +75,15 @@ function halaman_awal($role)
 
 function catat_log($aktivitas, $keterangan = '', $idUser = null)
 {
-    $idUser = $idUser ?? (sudah_login() ? user_id() : null);
+    // idUser 0 berarti aksi sistem (webhook, perintah spark), disimpan sebagai NULL
+    if ($idUser === null && ! is_cli() && sudah_login()) {
+        $idUser = user_id();
+    }
     db_connect()->table('activity_logs')->insert([
-        'user_id'     => $idUser,
+        'user_id'     => $idUser ?: null,
         'activity'    => $aktivitas,
         'description' => mb_substr($keterangan, 0, 255),
-        'ip_address'  => service('request')->getIPAddress(),
+        'ip_address'  => is_cli() ? '127.0.0.1' : service('request')->getIPAddress(),
         'created_at'  => date('Y-m-d H:i:s'),
     ]);
 }

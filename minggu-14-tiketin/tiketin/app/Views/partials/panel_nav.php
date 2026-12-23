@@ -11,7 +11,6 @@ $menu = [
     ['admin/users', 'Pengguna', ['admin']],
     ['admin/event-categories', 'Kategori Acara', ['admin']],
     ['admin/activity-logs', 'Log Aktivitas', ['admin']],
-    ['admin/settings', 'Pengaturan', ['admin']],
 ];
 ?>
 <nav class="panel-nav" aria-label="Menu pengelola">
